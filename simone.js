@@ -264,7 +264,7 @@
 
   /* ---------- Beneficios (editables) ---------- */
   var ITEMS = [
-    { icon: 'truck',  t: 'Envío gratis a todo el país', s: 'Llevamos tu pedido hasta tu casa' },
+    { icon: 'truck',  t: 'Envío gratis desde $90.000',  s: 'Llevamos tu pedido hasta tu casa' },
     { icon: 'card',   t: '3 cuotas sin interés',        s: 'Pagá en cuotas, sin recargo' },
     { icon: 'tag',    t: '10% OFF transferencia',       s: 'Pagando por transferencia bancaria', hot: true },
     { icon: 'chat',   t: 'Atención personalizada',      s: 'Te asesoramos antes y después' },
@@ -618,7 +618,7 @@
   /* ---------- Datos (editables) ---------- */
   var IG = { user: '@simoneshoesss', url: 'https://www.instagram.com/simoneshoesss/', seguidores: 2740 };
   var TT = { user: '@simoneshoesss', url: 'https://www.tiktok.com/@simoneshoesss',    seguidores: 8870 };
-  var CINTA = ['@simoneshoesss', 'Seguinos', 'Nuevos ingresos', 'Envío gratis a todo el país', 'Simone Shoes'];
+  var CINTA = ['@simoneshoesss', 'Seguinos', 'Nuevos ingresos', 'Envío gratis desde $90.000', 'Simone Shoes'];
 
   var reducido = window.matchMedia('(prefers-reduced-motion:reduce)').matches;
 
@@ -1227,7 +1227,7 @@
 
   var MENSAJE = 'Hola! Tengo una consulta sobre Simone Shoes.';
   var FQ = [
-    ['¿Hacen envíos a todo el país?', 'Sí, hacemos envíos gratis a todo el país. Una vez confirmada tu compra te avisamos con el seguimiento de tu pedido.'],
+    ['¿Hacen envíos a todo el país?', 'Sí, enviamos a todo el país. El envío es gratis en compras a partir de $90.000. Una vez confirmada tu compra te avisamos con el seguimiento de tu pedido.'],
     ['¿Cómo puedo pagar?', 'Podés pagar con tarjeta de crédito, débito o transferencia bancaria.'],
     ['¿Tienen cuotas sin interés?', 'Sí, tenés 3 cuotas sin interés en tus compras.'],
     ['¿Hay descuento por transferencia?', 'Sí, pagando por transferencia tenés 10% OFF sobre el precio de lista.'],
@@ -1644,10 +1644,10 @@
 
   /* ---------- Configuración (editable) ---------- */
   var CFG = {
-    transf: 10,                             /* % de descuento por transferencia */
-    cuotas: 3,                              /* cuotas sin interés */
-    puntaje: '4,9',                         /* puntaje que se muestra */
-    envio: 'Envío gratis a todo el país'    /* texto de la barra de envío */
+    transf: 10,                                   /* % de descuento por transferencia */
+    cuotas: 3,                                    /* cuotas sin interés */
+    puntaje: '4,9',                               /* puntaje que se muestra */
+    envio: 'Envío gratis a partir de $90.000'     /* texto de la barra de envío */
   };
   var MENSAJE = 'Hola! Quiero consultar por: ';
 
@@ -1896,7 +1896,7 @@
       '<div class="spp-trust">' +
         '<div class="spp-tc">' + ICO.back + '<strong>Cambios</strong><span>Coordinamos el cambio con vos</span></div>' +
         '<div class="spp-tc">' + ICO.chat + '<strong>Atención personalizada</strong><span>Te respondemos por WhatsApp</span></div>' +
-        '<div class="spp-tc">' + ICO.truck + '<strong>Envío gratis</strong><span>A todo el país</span></div>' +
+        '<div class="spp-tc">' + ICO.truck + '<strong>Envío gratis</strong><span>A partir de $90.000</span></div>' +
       '</div>' +
       '<p class="spp-help">¿Dudas con el talle o el producto? <a href="' + WA + '" data-sbwa="' + WAMSG.replace(/"/g, '&quot;') + '" target="_blank" rel="noopener">Escribinos por WhatsApp</a></p>' +
       '<div class="spp-faq">' +
@@ -2140,26 +2140,32 @@
 
 /* ====== CARRITO · Simone Shoes ======
    Mejora el carrito lateral (en todas las páginas):
-   - Contador "Tu carrito se guarda por" que va bajando
-   - "Te faltan $X para el ENVÍO GRATIS" con barra animada y el logo de Simone
-   - Total + "Iniciá el pago con": tarjeta (cuotas) y transferencia (10% OFF)
-   Los dos botones llevan a seguir la compra. Si no puede leer el total del carrito,
-   no toca nada y se ve el carrito original de Tienda Nube. */
+   - Contador "Tu carrito se guarda por"
+   - "Te faltan $X para el ENVÍO GRATIS" con barra animada
+   - Reseñas en carrusel (genera confianza)
+   - Total + "Iniciá el pago con:" (tarjeta / transferencia) + logos de tarjetas
+   Si no puede leer el total del carrito, no toca nada. */
 (function () {
   if (window.__sbCart) return;
   window.__sbCart = true;
 
-  /* ---------- Ajustes (editables) ---------- */
-  var CFG = {
-    gratis: 90000,   /* envío gratis a partir de este monto */
-    transf: 10,      /* % de descuento por transferencia */
-    cuotas: 3,       /* cuotas sin interés */
-    minutos: 15      /* minutos que "se guarda" el carrito */
-  };
+  var CFG = { gratis: 90000, transf: 10, cuotas: 3, minutos: 15 };
   var KEY = 'sbCartExp';
   var LOGO = 'https://pub-206117a07bdc4f2995a7200b0bd57f09.r2.dev/Logo%20de%20Simone%20Shoes%20con%20letras%20curvadas.png';
   var LOGOS_BASE = 'https://d26lpennugtm8s.cloudfront.net/assets/common/img/logos/payment/new_logos_payment/';
-  var LOGOS = ['visa', 'mastercard', 'amex', 'ar/tarjeta-naranja', 'ar/cabal', 'mercadopago'];
+  var LOGOS = ['visa', 'mastercard', 'amex', 'ar/tarjeta-naranja', 'nativa', 'ar/cabal', 'mercadopago', 'maestro'];
+
+  /* [nombre, comentario] */
+  var RSC = [
+    ['Micaela R.', 'Llegaron rapidísimo y son idénticas a las fotos. El talle me quedó perfecto.'],
+    ['Lucas G.', 'Excelente atención por WhatsApp, me ayudaron a elegir el talle.'],
+    ['Camila F.', 'Muy cómodas y la calidad es increíble. Pagué por transferencia con el 10% OFF.'],
+    ['Agustín P.', 'Llegaron impecables y bien empaquetadas. Súper recomendable.'],
+    ['Florencia S.', 'Todo muy fácil, desde la compra hasta que me llegó.'],
+    ['Mateo L.', 'Compré en 3 cuotas sin interés y llegaron en pocos días.'],
+    ['Sofía M.', 'Hermosas y livianas. Me respondieron todas las dudas al instante.'],
+    ['Nicolás B.', 'Dudaba de comprar online pero salió todo perfecto. Excelente calidad.']
+  ];
 
   var D = document, mo = null, io = null, pend = false;
 
@@ -2167,7 +2173,8 @@
 .sbk,.sbk *{box-sizing:border-box}
 .sbk{--n:#2f4058;--blue:#0b5fe0;--sky:#b5d8f7;--pale:#eaf3fb;--line:#dce7f2;--ink:#16202e;font-family:"Poppins",-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:var(--ink)}
 .sbk-hide{display:none !important}
-.sbk-top{display:grid;gap:16px;margin:4px 0 18px;width:100%}
+.sbk-top,.sbk-pay{display:block !important;visibility:visible !important}
+.sbk-top{display:grid !important;gap:16px;margin:4px 0 18px;width:100%}
 .sbk-time{display:flex;align-items:center;justify-content:center;gap:10px;padding:13px 16px;border-radius:12px;background:linear-gradient(135deg,#3d86f0 0%,#0b5fe0 55%,#0948ae 100%);color:#fff;font-size:15px;font-weight:600;line-height:1.1;box-shadow:0 8px 20px rgba(11,95,224,.28)}
 .sbk-time svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .sbk-time b{font-family:"Anton","Bebas Neue",Impact,"Arial Narrow",sans-serif;font-weight:400;font-size:26px;letter-spacing:.04em;font-variant-numeric:tabular-nums;line-height:1}
@@ -2186,7 +2193,21 @@
 @keyframes sbkBob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-3px) rotate(4deg)}}
 .sbk-ends{display:flex;justify-content:space-between;gap:10px;margin:16px 0 0;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#7b8898}
 
-.sbk-pay{margin:6px 0 14px;width:100%}
+.sbk-pay{margin:10px 0 18px;width:100%}
+
+/* Reseñas */
+.sbk-rate{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:0 0 10px;font-size:14px;color:#5a6676}
+.sbk-rate i{font-style:normal;color:var(--blue);letter-spacing:2px;font-size:16px}
+.sbk-rate b{color:var(--ink);font-weight:800}
+.sbk-rev{width:0;min-width:100%;max-width:100%;contain:inline-size;overflow:hidden;margin:0 0 16px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
+.sbk-rev-track{display:flex;width:max-content;animation:sbkMarq 70s linear infinite}
+.sbk-rev:hover .sbk-rev-track{animation-play-state:paused}
+@keyframes sbkMarq{to{transform:translateX(-50%)}}
+.sbk-rc{flex:0 0 auto;width:220px;margin-right:10px;padding:12px 14px;background:linear-gradient(180deg,#fff,#f6faff);border:1px solid var(--line);border-radius:14px}
+.sbk-rc i{display:block;margin-bottom:5px;font-style:normal;color:var(--blue);font-size:12px;letter-spacing:2px}
+.sbk-rc p{margin:0 0 7px;font-size:13px;line-height:1.4;color:#333;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:normal}
+.sbk-rc b{font-size:11px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--ink)}
+
 .sbk-total{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:0 0 16px;padding-top:16px;border-top:1px solid var(--line)}
 .sbk-total span{font-size:12px;font-weight:700;letter-spacing:.28em;text-transform:uppercase;color:var(--n)}
 .sbk-total strong{font-family:"Anton","Bebas Neue",Impact,"Arial Narrow",sans-serif;font-weight:400;font-size:2.7rem;line-height:1;color:var(--ink)}
@@ -2210,7 +2231,7 @@
 .sbk-tr .sbk-opt-pr{color:#fff}
 .sbk-off{display:inline-block;margin-left:8px;padding:3px 8px;border-radius:6px;background:var(--sky);color:var(--n);font-family:"Poppins",sans-serif;font-size:12px;font-weight:800;letter-spacing:0;vertical-align:middle}
 .sbk-logos{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:14px}
-.sbk-logos img{height:24px;width:auto;max-width:44px;padding:3px 6px;border:1px solid var(--line);border-radius:6px;background:#fff;object-fit:contain}
+.sbk-logos img{height:26px;width:auto;max-width:48px;padding:3px 6px;border:1px solid var(--line);border-radius:6px;background:#fff;object-fit:contain}
 @media(max-width:480px){
   .sbk-time{font-size:13px;padding:12px 12px}
   .sbk-time b{font-size:23px}
@@ -2221,7 +2242,8 @@
 }
 @media(prefers-reduced-motion:reduce){
   .sbk-fill,.sbk-tag{transition:none}
-  .sbk-fill::after,.sbk-tag span,.sbk-time.low{animation:none}
+  .sbk-fill::after,.sbk-tag span,.sbk-time.low,.sbk-rev-track{animation:none}
+  .sbk-rev{overflow-x:auto}
 }`;
 
   /* ---------- Utilidades ---------- */
@@ -2240,7 +2262,7 @@
   }
   var PRICE_RE = /\$\s*([\d.]+(?:,\d{1,2})?)/;
 
-  /* ---------- Contador (se guarda en el navegador) ---------- */
+  /* ---------- Contador ---------- */
   function expira() {
     var n = Date.now(), e = 0;
     try { e = +localStorage.getItem(KEY) || 0; } catch (x) {}
@@ -2262,7 +2284,7 @@
     }
   }
 
-  /* ---------- Buscar el botón original "Iniciar compra" ---------- */
+  /* ---------- Botón original "Iniciar compra" ---------- */
   function textoOk(el) { return /compra|pago|checkout|finalizar/i.test((el.value || el.textContent || '')); }
   function findSubmit() {
     var l = D.querySelectorAll('input[name="go_to_checkout"],button[name="go_to_checkout"],.js-ajax-cart-submit,[data-component="cart.checkout-button"]'), i;
@@ -2283,7 +2305,7 @@
            btn.closest('form') || (btn.parentElement && btn.parentElement.parentElement) || btn.parentElement;
   }
 
-  /* ---------- Leer el total del carrito ---------- */
+  /* ---------- Total del carrito ---------- */
   function readTotal(root) {
     var sels = ['.js-ajax-cart-total', '.js-cart-total', '.js-cart-subtotal'], i, el, v, m;
     for (i = 0; i < sels.length; i++) {
@@ -2307,7 +2329,7 @@
     return 0;
   }
 
-  /* ---------- Armar los bloques ---------- */
+  /* ---------- Bloques ---------- */
   var ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
   var CLOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/></svg>';
 
@@ -2327,9 +2349,14 @@
     var logos = LOGOS.map(function (n) {
       return '<img src="' + LOGOS_BASE + n + '@2x.png" alt="" loading="lazy" onerror="this.remove()">';
     }).join('');
+    var rv = RSC.map(function (r) {
+      return '<div class="sbk-rc"><i>★★★★★</i><p>“' + r[1] + '”</p><b>' + r[0] + '</b></div>';
+    }).join('');
     var d = D.createElement('div');
     d.className = 'sbk sbk-pay';
     d.innerHTML =
+      '<div class="sbk-rate"><i aria-hidden="true">★★★★★</i><b>4,9</b><span>· Clientes verificados</span></div>' +
+      '<div class="sbk-rev" aria-label="Reseñas de clientes"><div class="sbk-rev-track">' + rv + rv + '</div></div>' +
       '<div class="sbk-total"><span>Total:</span><strong data-sbk="total"></strong></div>' +
       '<p class="sbk-lab">Iniciá el pago con:</p>' +
       '<button type="button" class="sbk-opt sbk-cd" data-sbk-go>' +
@@ -2353,7 +2380,6 @@
     }
   }
 
-  /* ---------- Barra animada ---------- */
   function animar(top) {
     var f = top.querySelector('.sbk-fill'), t = top.querySelector('.sbk-tag'), p = top.getAttribute('data-pct') || '0';
     if (!f || !t) return;
@@ -2367,8 +2393,8 @@
     var rest = Math.max(0, CFG.gratis - total);
     var pct = Math.min(100, total / CFG.gratis * 100).toFixed(1);
     setT(top, 'shiptxt', rest > 0
-      ? 'Te faltan <b>' + fm(rest) + '</b> para el <em>envío gratis</em> a todo el país'
-      : '¡Ya tenés <em>envío gratis</em> a todo el país!');
+      ? 'Te faltan <b>' + fm(rest) + '</b> para el <em>envío gratis</em>'
+      : '¡Ya tenés <em>envío gratis</em> en tu compra!');
     if (top.getAttribute('data-pct') !== pct) {
       top.setAttribute('data-pct', pct);
       var f = top.querySelector('.sbk-fill'), t = top.querySelector('.sbk-tag');
@@ -2385,19 +2411,13 @@
     setT(pay, 'save', fm(total - tr));
   }
 
-  /* ---------- Ocultar lo original que ahora hacen estos bloques ---------- */
-  function climb(el, root, btn) {
-    while (el.parentElement && el.parentElement !== root) {
-      var p = el.parentElement;
-      if (p.contains(btn) || p.querySelector('img,.sbk,.js-cart-item,.js-ajax-cart-list,.js-cart-items')) break;
-      el = p;
-    }
-    return el;
-  }
+  /* ---------- Ocultar lo original (de forma segura) ---------- */
   function ocultar(el, root, btn) {
     if (el.closest('.sbk') || el.contains(btn) || el.querySelector('img,.sbk,.js-cart-item,.js-ajax-cart-list')) return;
-    var t = climb(el, root, btn);
-    if (t !== root && !t.contains(btn)) t.classList.add('sbk-hide');
+    var t = el, p = el.parentElement;
+    if (p && p !== root && !p.contains(btn) && !p.querySelector('img,.sbk,.js-cart-item,.js-ajax-cart-list') &&
+        p.children.length <= 3 && (p.textContent || '').length < 120) t = p;
+    t.classList.add('sbk-hide');
   }
   function hideOriginals(root, btn) {
     var all = root.querySelectorAll('*'), i, el, t;
@@ -2412,22 +2432,30 @@
     for (i = 0; i < bars.length; i++) ocultar(bars[i], root, btn);
     btn.classList.add('sbk-hide');
   }
-
-  /* ---------- Colocar el bloque de arriba (contador + envío) ---------- */
-  function placeTop(root, top, pay) {
-    var list = root.querySelector('.js-ajax-cart-list');
-    if (list && list.parentNode) { list.parentNode.insertBefore(top, list); return; }
-    var it = root.querySelector('.js-cart-item');
-    if (it && it.parentNode) {
-      var par = it.parentNode;
-      if (par !== root && !par.contains(pay)) par.parentNode.insertBefore(top, par);
-      else par.insertBefore(top, it);
-      return;
-    }
-    pay.parentNode.insertBefore(top, pay);
+  /* Nunca dejar oculto un contenedor que tenga nuestros bloques adentro */
+  function reveal(n) {
+    while (n && n !== D.body) { n.classList.remove('sbk-hide'); n = n.parentElement; }
   }
 
-  /* ---------- Revisar y armar todo (se repite cuando cambia el carrito) ---------- */
+  /* ---------- Ubicación ---------- */
+  function listEl(root) {
+    var l = root.querySelector('.js-ajax-cart-list');
+    if (l) return l;
+    var it = root.querySelector('.js-cart-item');
+    return it ? it.parentNode : null;
+  }
+  function placeTop(root, top, pay) {
+    var l = listEl(root);
+    if (l && l.parentNode) { l.parentNode.insertBefore(top, l); return; }
+    pay.parentNode.insertBefore(top, pay);
+  }
+  function placePay(root, pay, btn) {
+    var l = listEl(root);
+    if (l && l.parentNode) { l.parentNode.insertBefore(pay, l.nextSibling); return; }
+    btn.parentNode.insertBefore(pay, btn);
+  }
+
+  /* ---------- Armar todo (se repite cuando cambia el carrito) ---------- */
   function ensure() {
     var btn = findSubmit();
     if (!btn) return;
@@ -2448,7 +2476,7 @@
     stop();
     try {
       expira();
-      if (!pay) { pay = buildPay(); btn.parentNode.insertBefore(pay, btn); }
+      if (!pay) { pay = buildPay(); placePay(root, pay, btn); }
       if (!top) {
         top = buildTop();
         placeTop(root, top, pay);
@@ -2462,6 +2490,7 @@
       updateTop(top, total);
       updatePay(pay, total);
       hideOriginals(root, btn);
+      reveal(pay); reveal(top);
       tick();
     } finally { start(); }
   }
@@ -2486,7 +2515,7 @@
     st.textContent = css;
     D.head.appendChild(st);
 
-    /* Los dos botones continúan la compra con el botón original del carrito */
+    /* Los dos botones continúan la compra con el botón original */
     D.addEventListener('click', function (e) {
       var g = e.target.closest && e.target.closest('[data-sbk-go]');
       if (!g) return;
