@@ -2173,6 +2173,8 @@
 .sbk,.sbk *{box-sizing:border-box}
 .sbk{--n:#2f4058;--blue:#0b5fe0;--sky:#b5d8f7;--pale:#eaf3fb;--line:#dce7f2;--ink:#16202e;font-family:"Poppins",-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:var(--ink)}
 .sbk-hide{display:none !important}
+/* Texto nativo "O $xx con transferencia" del carrito */
+.js-payment-discount-price-cart-container,.cart-secondary-total-container{display:none !important}
 .sbk-more{display:inline-block !important;text-decoration:underline !important;text-underline-offset:5px;text-decoration-thickness:1.5px;font-size:18px !important;font-weight:600 !important;letter-spacing:.01em}
 .sbk-top,.sbk-pay{display:block !important;visibility:visible !important}
 .sbk-top{display:grid !important;gap:16px;margin:4px 0 18px;width:100%}
