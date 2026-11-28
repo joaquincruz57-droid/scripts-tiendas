@@ -449,16 +449,15 @@
   if (!esInicio) return;
 
   /* ---------- Marcas (editables) ----------
-     url: poné acá el link real de cada categoría de tu tienda.
-     Ahora usan el buscador de Tienda Nube (/search/?q=...) para que funcionen desde ya. */
+     url: link de cada categoría de la tienda. Al tocar la imagen se abre esa categoría. */
   var R2 = 'https://pub-206117a07bdc4f2995a7200b0bd57f09.r2.dev/';
   var CATS = [
-    { n: 'Adidas',      img: 'Logotipo%20Adidas%20sobre%20ondas%20azules.png',         url: '/search/?q=adidas' },
-    { n: 'New Balance', img: 'Logotipo%20New%20Balance%20sobre%20fondo%20azul.png',    url: '/search/?q=new+balance' },
-    { n: 'Nike',        img: 'Logotipo%20Nike%20sobre%20ondas%20azules.png',           url: '/search/?q=nike' },
-    { n: 'Puma',        img: 'Logotipo%20Puma%20en%20azul%20degradado.png',            url: '/search/?q=puma' },
-    { n: 'Vans',        img: 'Logotipo%20VANS%C2%AE%20sobre%20ondas%20azules.png',     url: '/search/?q=vans' },
-    { n: 'Jordan',      img: 'Silueta%20Jumpman%20sobre%20ondas%20azules.png',         url: '/search/?q=jordan' }
+    { n: 'Adidas',      img: 'Logotipo%20Adidas%20sobre%20ondas%20azules.png',         url: 'https://simoneshoes5.mitiendanube.com/adidas-1y7dm' },
+    { n: 'New Balance', img: 'Logotipo%20New%20Balance%20sobre%20fondo%20azul.png',    url: 'https://simoneshoes5.mitiendanube.com/new-balance-12jvl' },
+    { n: 'Nike',        img: 'Logotipo%20Nike%20sobre%20ondas%20azules.png',           url: 'https://simoneshoes5.mitiendanube.com/nike-xp2qa' },
+    { n: 'Puma',        img: 'Logotipo%20Puma%20en%20azul%20degradado.png',            url: 'https://simoneshoes5.mitiendanube.com/puma-qtgdk' },
+    { n: 'Vans',        img: 'Logotipo%20VANS%C2%AE%20sobre%20ondas%20azules.png',     url: 'https://simoneshoes5.mitiendanube.com/vans-dqnv2' },
+    { n: 'Jordan',      img: 'Silueta%20Jumpman%20sobre%20ondas%20azules.png',         url: 'https://simoneshoes5.mitiendanube.com/jordan-1yg28' }
   ];
 
   /* ---------- CSS ---------- */
