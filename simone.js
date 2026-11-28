@@ -896,7 +896,7 @@
     for (var i = 0; i < as.length; i++) {
       if (as[i].hasAttribute('data-sbwa')) continue;
       var h = as[i].getAttribute('href') || '';
-      var m = h.match(/wa\.me\/(\d+)/) || h.match(/phone=(\d+)/);
+      var m = h.match(/wa\.me\/\+?(\d+)/) || h.match(/phone=(?:%2B|\+)?(\d+)/i);
       if (m) return m[1];
     }
     return '';
@@ -1772,7 +1772,7 @@
 .spp-fi.on .spp-fa{grid-template-rows:1fr}
 .spp-fa p{padding:0 18px 18px 48px;font-size:14.5px;line-height:1.6;color:#5a6676}
 
-.spp-bar{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:9990;display:none;align-items:center;gap:10px;padding:10px 12px;background:#fff;border:1px solid var(--spp-line);border-radius:22px;box-shadow:0 10px 36px rgba(47,64,88,.3);transform:translateY(150%);transition:transform .35s ease}
+.spp-bar{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:95;display:none;align-items:center;gap:10px;padding:10px 12px;background:#fff;border:1px solid var(--spp-line);border-radius:22px;box-shadow:0 10px 36px rgba(47,64,88,.3);transform:translateY(150%);transition:transform .35s ease}
 .spp-bar.on{transform:none}
 .spp-bar img{flex:none;width:52px;height:52px;object-fit:cover;border-radius:12px;background:var(--spp-pale)}
 .spp-bar-i{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
@@ -2067,4 +2067,448 @@
     }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+})();
+
+
+/* ====== BARRA DE ANUNCIOS · Simone Shoes ======
+   Va arriba de todo, en el inicio y en las páginas de producto.
+   Editá los mensajes en el bloque MSGS. */
+(function () {
+  if (window.__sbAnn || document.getElementById('sbAnn')) return;
+  var path = location.pathname.replace(/\/+$/, '');
+  var esInicio = path === '' || /^\/[a-z]{2}(-[a-z]{2})?$/i.test(path);
+  var esProducto = /\/productos\/[^\/]+/i.test(path);
+  if (!esInicio && !esProducto) return;
+  window.__sbAnn = true;
+
+  var I = {
+    tag: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg>',
+    truck: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 6h12v10h-12z"/><path d="M13.5 9.5h4l3 3V16h-7z"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>',
+    card: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/></svg>'
+  };
+  /* ---------- Mensajes (editables) ---------- */
+  var MSGS = [
+    [I.tag,   '<b>10% OFF</b> por transferencia'],
+    [I.truck, 'Envío gratis <b>a partir de $90.000</b>'],
+    [I.card,  '<b>3 cuotas</b> sin interés']
+  ];
+
+  var css = `
+.sba{position:relative;z-index:50;width:100%;overflow:hidden;background:linear-gradient(90deg,#1b2839,#2f4058 50%,#1b2839);color:#fff;font-family:"Poppins",-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+.sba *{box-sizing:border-box;margin:0;padding:0}
+.sba-track{display:inline-flex;align-items:center;white-space:nowrap;padding:10px 0;animation:sbaMove 38s linear infinite;will-change:transform}
+.sba:hover .sba-track{animation-play-state:paused}
+.sba-half{display:inline-flex;align-items:center;flex:none}
+.sba-it{display:inline-flex;align-items:center;gap:9px;padding:0 24px;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;line-height:1}
+.sba-it svg{flex:none;width:16px;height:16px;fill:none;stroke:#b5d8f7;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sba-it b{color:#b5d8f7;font-weight:800}
+.sba-sep{color:#6f93bd;font-size:10px;line-height:1}
+@keyframes sbaMove{to{transform:translateX(-50%)}}
+@media(max-width:700px){.sba-track{padding:9px 0}.sba-it{font-size:11px;padding:0 18px}}
+@media(prefers-reduced-motion:reduce){
+  .sba-track{animation:none;width:100%;justify-content:center;flex-wrap:wrap;padding:8px 10px}
+  .sba-half+.sba-half{display:none}
+}`;
+
+  var set = '';
+  for (var r = 0; r < 3; r++) MSGS.forEach(function (m) { set += '<span class="sba-it">' + m[0] + '<span>' + m[1] + '</span></span><span class="sba-sep">✦</span>'; });
+  var half = '<div class="sba-half">' + set + '</div>';
+
+  function montar() {
+    if (document.getElementById('sbAnn')) return;
+    if (!document.querySelector('link[href*="family=Poppins"]')) {
+      var f = document.createElement('link');
+      f.rel = 'stylesheet';
+      f.href = 'https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap';
+      document.head.appendChild(f);
+    }
+    var st = document.createElement('style');
+    st.id = 'sbaStyles';
+    st.textContent = css;
+    document.head.appendChild(st);
+    var bar = document.createElement('div');
+    bar.className = 'sba';
+    bar.id = 'sbAnn';
+    bar.setAttribute('role', 'region');
+    bar.setAttribute('aria-label', 'Promociones');
+    bar.innerHTML = '<div class="sba-track">' + half + half.replace('class="sba-half"', 'class="sba-half" aria-hidden="true"') + '</div>';
+    document.body.insertBefore(bar, document.body.firstChild);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', montar); else montar();
+})();
+
+
+/* ====== CARRITO · Simone Shoes ======
+   Mejora el carrito lateral (en todas las páginas):
+   - Contador "Tu carrito se guarda por" que va bajando
+   - "Te faltan $X para el ENVÍO GRATIS" con barra animada y el logo de Simone
+   - Total + "Iniciá el pago con": tarjeta (cuotas) y transferencia (10% OFF)
+   Los dos botones llevan a seguir la compra. Si no puede leer el total del carrito,
+   no toca nada y se ve el carrito original de Tienda Nube. */
+(function () {
+  if (window.__sbCart) return;
+  window.__sbCart = true;
+
+  /* ---------- Ajustes (editables) ---------- */
+  var CFG = {
+    gratis: 90000,   /* envío gratis a partir de este monto */
+    transf: 10,      /* % de descuento por transferencia */
+    cuotas: 3,       /* cuotas sin interés */
+    minutos: 15      /* minutos que "se guarda" el carrito */
+  };
+  var KEY = 'sbCartExp';
+  var LOGO = 'https://pub-206117a07bdc4f2995a7200b0bd57f09.r2.dev/Logo%20de%20Simone%20Shoes%20con%20letras%20curvadas.png';
+  var LOGOS_BASE = 'https://d26lpennugtm8s.cloudfront.net/assets/common/img/logos/payment/new_logos_payment/';
+  var LOGOS = ['visa', 'mastercard', 'amex', 'ar/tarjeta-naranja', 'ar/cabal', 'mercadopago'];
+
+  var D = document, mo = null, io = null, pend = false;
+
+  var css = `
+.sbk,.sbk *{box-sizing:border-box}
+.sbk{--n:#2f4058;--blue:#0b5fe0;--sky:#b5d8f7;--pale:#eaf3fb;--line:#dce7f2;--ink:#16202e;font-family:"Poppins",-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:var(--ink)}
+.sbk-hide{display:none !important}
+.sbk-top{display:grid;gap:16px;margin:4px 0 18px;width:100%}
+.sbk-time{display:flex;align-items:center;justify-content:center;gap:10px;padding:13px 16px;border-radius:12px;background:linear-gradient(135deg,#3d86f0 0%,#0b5fe0 55%,#0948ae 100%);color:#fff;font-size:15px;font-weight:600;line-height:1.1;box-shadow:0 8px 20px rgba(11,95,224,.28)}
+.sbk-time svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sbk-time b{font-family:"Anton","Bebas Neue",Impact,"Arial Narrow",sans-serif;font-weight:400;font-size:26px;letter-spacing:.04em;font-variant-numeric:tabular-nums;line-height:1}
+.sbk-time.low{animation:sbkLow 1s ease-in-out infinite}
+@keyframes sbkLow{0%,100%{filter:none}50%{filter:brightness(1.18)}}
+.sbk-ship-t{margin:0 0 4px;font-size:15px;line-height:1.35;color:var(--ink)}
+.sbk-ship-t b{font-weight:700}
+.sbk-ship-t em{font-style:normal;font-family:"Anton","Bebas Neue",Impact,"Arial Narrow",sans-serif;font-size:1.3em;letter-spacing:.02em;text-transform:uppercase;line-height:1}
+.sbk-bar{position:relative;height:8px;margin:24px 20px 6px;border-radius:8px;background:#e3ecf6}
+.sbk-fill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:8px;background:linear-gradient(90deg,var(--sky),var(--blue));transition:width 1.2s cubic-bezier(.2,.9,.2,1);overflow:hidden}
+.sbk-fill::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.65) 50%,transparent 70%);transform:translateX(-100%);animation:sbkShine 2.2s linear infinite}
+@keyframes sbkShine{to{transform:translateX(100%)}}
+.sbk-tag{position:absolute;top:50%;left:0;width:40px;height:40px;margin:-20px 0 0 -20px;transition:left 1.2s cubic-bezier(.2,.9,.2,1);z-index:2}
+.sbk-tag span{display:grid;place-items:center;width:100%;height:100%;padding:6px;border-radius:50%;background:var(--n);border:2px solid var(--sky);box-shadow:0 6px 14px rgba(47,64,88,.38);animation:sbkBob 2.4s ease-in-out infinite}
+.sbk-tag img{display:block;width:100%;height:auto}
+@keyframes sbkBob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-3px) rotate(4deg)}}
+.sbk-ends{display:flex;justify-content:space-between;gap:10px;margin:16px 0 0;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#7b8898}
+
+.sbk-pay{margin:6px 0 14px;width:100%}
+.sbk-total{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:0 0 16px;padding-top:16px;border-top:1px solid var(--line)}
+.sbk-total span{font-size:12px;font-weight:700;letter-spacing:.28em;text-transform:uppercase;color:var(--n)}
+.sbk-total strong{font-family:"Anton","Bebas Neue",Impact,"Arial Narrow",sans-serif;font-weight:400;font-size:2.7rem;line-height:1;color:var(--ink)}
+.sbk-lab{margin:0 0 10px;font-size:12px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:var(--ink)}
+.sbk-opt{display:block;width:100%;margin:0 0 10px;padding:14px 16px 12px;text-align:left;border:2px solid var(--n) !important;border-radius:16px !important;background:#fff !important;color:var(--ink) !important;font-family:inherit;cursor:pointer;line-height:1.2;transition:transform .2s ease,box-shadow .2s ease}
+.sbk-opt:hover{transform:translateY(-2px);box-shadow:0 12px 24px rgba(47,64,88,.22)}
+.sbk-opt:active{transform:scale(.99)}
+.sbk-opt-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.sbk-opt-nm{display:block;font-family:"Anton","Bebas Neue",Impact,"Arial Narrow",sans-serif;font-size:1.35rem;letter-spacing:.02em;text-transform:uppercase;line-height:1.05}
+.sbk-opt-sb{display:block;margin-top:5px;font-size:13px;line-height:1.35;color:#5a6676}
+.sbk-opt-sb b{font-weight:700;color:var(--ink)}
+.sbk-opt-pr{flex:none;text-align:right;font-family:"Anton","Bebas Neue",Impact,"Arial Narrow",sans-serif;font-size:1.9rem;line-height:1}
+.sbk-opt-pr s{display:block;margin-bottom:2px;font-family:"Poppins",sans-serif;font-size:12px;font-weight:500;opacity:.6}
+.sbk-opt-go{display:flex;align-items:center;justify-content:space-between;margin-top:11px;padding-top:11px;border-top:1px solid var(--line);font-size:12px;font-weight:800;letter-spacing:.22em;text-transform:uppercase}
+.sbk-opt-go svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s ease}
+.sbk-opt:hover .sbk-opt-go svg{transform:translateX(4px)}
+.sbk-tr{background:linear-gradient(135deg,#3b506d 0%,#2f4058 55%,#1b2839 100%) !important;color:#fff !important}
+.sbk-tr .sbk-opt-sb{color:rgba(255,255,255,.78)}
+.sbk-tr .sbk-opt-sb b{color:#fff}
+.sbk-tr .sbk-opt-go{border-color:rgba(255,255,255,.22)}
+.sbk-tr .sbk-opt-pr{color:#fff}
+.sbk-off{display:inline-block;margin-left:8px;padding:3px 8px;border-radius:6px;background:var(--sky);color:var(--n);font-family:"Poppins",sans-serif;font-size:12px;font-weight:800;letter-spacing:0;vertical-align:middle}
+.sbk-logos{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:14px}
+.sbk-logos img{height:24px;width:auto;max-width:44px;padding:3px 6px;border:1px solid var(--line);border-radius:6px;background:#fff;object-fit:contain}
+@media(max-width:480px){
+  .sbk-time{font-size:13px;padding:12px 12px}
+  .sbk-time b{font-size:23px}
+  .sbk-ship-t{font-size:14px}
+  .sbk-total strong{font-size:2.3rem}
+  .sbk-opt-nm{font-size:1.2rem}
+  .sbk-opt-pr{font-size:1.6rem}
+}
+@media(prefers-reduced-motion:reduce){
+  .sbk-fill,.sbk-tag{transition:none}
+  .sbk-fill::after,.sbk-tag span,.sbk-time.low{animation:none}
+}`;
+
+  /* ---------- Utilidades ---------- */
+  function fm(n) { return '$' + String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+  function parse(s) {
+    s = String(s || '').replace(/[^\d.,]/g, '');
+    if (!s) return 0;
+    if (s.indexOf(',') > -1) s = s.replace(/\./g, '').replace(',', '.');
+    else if (/\.\d{3}$/.test(s)) s = s.replace(/\./g, '');
+    return parseFloat(s) || 0;
+  }
+  function own(el) {
+    var s = '', n = el.childNodes, i;
+    for (i = 0; i < n.length; i++) if (n[i].nodeType === 3) s += n[i].nodeValue;
+    return s.replace(/\s+/g, ' ').trim();
+  }
+  var PRICE_RE = /\$\s*([\d.]+(?:,\d{1,2})?)/;
+
+  /* ---------- Contador (se guarda en el navegador) ---------- */
+  function expira() {
+    var n = Date.now(), e = 0;
+    try { e = +localStorage.getItem(KEY) || 0; } catch (x) {}
+    if (!e || e < n) {
+      e = n + CFG.minutos * 6e4;
+      try { localStorage.setItem(KEY, String(e)); } catch (x) {}
+    }
+    return e;
+  }
+  function tick() {
+    var els = D.querySelectorAll('[data-sbk-t]');
+    if (!els.length) return;
+    var r = Math.max(0, expira() - Date.now()), s = Math.ceil(r / 1000);
+    var txt = ('0' + Math.floor(s / 60)).slice(-2) + ':' + ('0' + (s % 60)).slice(-2);
+    for (var i = 0; i < els.length; i++) {
+      if (els[i].textContent !== txt) els[i].textContent = txt;
+      var box = els[i].closest('.sbk-time');
+      if (box) box.classList.toggle('low', r < 120000);
+    }
+  }
+
+  /* ---------- Buscar el botón original "Iniciar compra" ---------- */
+  function textoOk(el) { return /compra|pago|checkout|finalizar/i.test((el.value || el.textContent || '')); }
+  function findSubmit() {
+    var l = D.querySelectorAll('input[name="go_to_checkout"],button[name="go_to_checkout"],.js-ajax-cart-submit,[data-component="cart.checkout-button"]'), i;
+    for (i = 0; i < l.length; i++) {
+      if (l[i].closest('.sbk')) continue;
+      if (l[i].getAttribute('name') === 'go_to_checkout' || textoOk(l[i])) return l[i];
+    }
+    l = D.querySelectorAll('input[type=submit],button,a.btn');
+    for (i = 0; i < l.length; i++) {
+      if (l[i].closest('.sbk')) continue;
+      var t = (l[i].value || l[i].textContent || '').trim();
+      if (/^(iniciar|finalizar)\s+(la\s+)?compra$/i.test(t)) return l[i];
+    }
+    return null;
+  }
+  function getRoot(btn) {
+    return btn.closest('#modal-cart,.js-modal-cart,#cart-modal,.js-cart-modal,[role="dialog"],.modal,aside') ||
+           btn.closest('form') || (btn.parentElement && btn.parentElement.parentElement) || btn.parentElement;
+  }
+
+  /* ---------- Leer el total del carrito ---------- */
+  function readTotal(root) {
+    var sels = ['.js-ajax-cart-total', '.js-cart-total', '.js-cart-subtotal'], i, el, v, m;
+    for (i = 0; i < sels.length; i++) {
+      el = root.querySelector(sels[i]);
+      if (!el) continue;
+      m = PRICE_RE.exec(el.textContent || '');
+      v = m ? parse(m[1]) : 0;
+      if (v > 0) return v;
+      var raw = parseFloat(el.getAttribute('data-priceraw'));
+      if (raw > 0) return raw / 100;
+    }
+    var all = root.querySelectorAll('*');
+    for (i = 0; i < all.length; i++) {
+      if (all[i].closest('.sbk')) continue;
+      if (/^total:?$/i.test(own(all[i])) && all[i].parentElement) {
+        m = PRICE_RE.exec(all[i].parentElement.textContent || '');
+        v = m ? parse(m[1]) : 0;
+        if (v > 0) return v;
+      }
+    }
+    return 0;
+  }
+
+  /* ---------- Armar los bloques ---------- */
+  var ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+  var CLOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/></svg>';
+
+  function buildTop() {
+    var d = D.createElement('div');
+    d.className = 'sbk sbk-top';
+    d.innerHTML =
+      '<div class="sbk-time">' + CLOCK + '<span>Tu carrito se guarda por</span><b data-sbk-t>15:00</b></div>' +
+      '<div class="sbk-ship">' +
+        '<p class="sbk-ship-t" data-sbk="shiptxt"></p>' +
+        '<div class="sbk-bar"><span class="sbk-fill"></span><span class="sbk-tag"><span><img src="' + LOGO + '" alt=""></span></span></div>' +
+        '<div class="sbk-ends"><span>$0</span><span>Envío gratis · ' + fm(CFG.gratis) + '</span></div>' +
+      '</div>';
+    return d;
+  }
+  function buildPay() {
+    var logos = LOGOS.map(function (n) {
+      return '<img src="' + LOGOS_BASE + n + '@2x.png" alt="" loading="lazy" onerror="this.remove()">';
+    }).join('');
+    var d = D.createElement('div');
+    d.className = 'sbk sbk-pay';
+    d.innerHTML =
+      '<div class="sbk-total"><span>Total:</span><strong data-sbk="total"></strong></div>' +
+      '<p class="sbk-lab">Iniciá el pago con:</p>' +
+      '<button type="button" class="sbk-opt sbk-cd" data-sbk-go>' +
+        '<span class="sbk-opt-hd"><span><span class="sbk-opt-nm">Pago con tarjeta</span>' +
+          '<span class="sbk-opt-sb"><b>' + CFG.cuotas + ' cuotas sin interés</b> de <span data-sbk="cuota"></span></span></span>' +
+          '<span class="sbk-opt-pr" data-sbk="card"></span></span>' +
+        '<span class="sbk-opt-go">Iniciar compra' + ARROW + '</span></button>' +
+      '<button type="button" class="sbk-opt sbk-tr" data-sbk-go>' +
+        '<span class="sbk-opt-hd"><span><span class="sbk-opt-nm">Transferencia<span class="sbk-off">-' + CFG.transf + '%</span></span>' +
+          '<span class="sbk-opt-sb">Ahorrás <b data-sbk="save"></b> · elegila al pagar</span></span>' +
+          '<span class="sbk-opt-pr"><s data-sbk="old"></s><span data-sbk="tr"></span></span></span>' +
+        '<span class="sbk-opt-go">Iniciar compra' + ARROW + '</span></button>' +
+      '<div class="sbk-logos" aria-label="Medios de pago">' + logos + '</div>';
+    return d;
+  }
+  function setT(box, key, val) {
+    var n = box.querySelector('[data-sbk="' + key + '"]');
+    if (n) {
+      if (key === 'shiptxt') { if (n.innerHTML !== val) n.innerHTML = val; }
+      else if (n.textContent !== val) n.textContent = val;
+    }
+  }
+
+  /* ---------- Barra animada ---------- */
+  function animar(top) {
+    var f = top.querySelector('.sbk-fill'), t = top.querySelector('.sbk-tag'), p = top.getAttribute('data-pct') || '0';
+    if (!f || !t) return;
+    f.style.transition = 'none'; t.style.transition = 'none';
+    f.style.width = '0%'; t.style.left = '0%';
+    void f.offsetWidth;
+    f.style.transition = ''; t.style.transition = '';
+    requestAnimationFrame(function () { f.style.width = p + '%'; t.style.left = p + '%'; });
+  }
+  function updateTop(top, total) {
+    var rest = Math.max(0, CFG.gratis - total);
+    var pct = Math.min(100, total / CFG.gratis * 100).toFixed(1);
+    setT(top, 'shiptxt', rest > 0
+      ? 'Te faltan <b>' + fm(rest) + '</b> para el <em>envío gratis</em> a todo el país'
+      : '¡Ya tenés <em>envío gratis</em> a todo el país!');
+    if (top.getAttribute('data-pct') !== pct) {
+      top.setAttribute('data-pct', pct);
+      var f = top.querySelector('.sbk-fill'), t = top.querySelector('.sbk-tag');
+      requestAnimationFrame(function () { requestAnimationFrame(function () { f.style.width = pct + '%'; t.style.left = pct + '%'; }); });
+    }
+  }
+  function updatePay(pay, total) {
+    var tr = total * (1 - CFG.transf / 100);
+    setT(pay, 'total', fm(total));
+    setT(pay, 'card', fm(total));
+    setT(pay, 'cuota', fm(total / CFG.cuotas));
+    setT(pay, 'old', fm(total));
+    setT(pay, 'tr', fm(tr));
+    setT(pay, 'save', fm(total - tr));
+  }
+
+  /* ---------- Ocultar lo original que ahora hacen estos bloques ---------- */
+  function climb(el, root, btn) {
+    while (el.parentElement && el.parentElement !== root) {
+      var p = el.parentElement;
+      if (p.contains(btn) || p.querySelector('img,.sbk,.js-cart-item,.js-ajax-cart-list,.js-cart-items')) break;
+      el = p;
+    }
+    return el;
+  }
+  function ocultar(el, root, btn) {
+    if (el.closest('.sbk') || el.contains(btn) || el.querySelector('img,.sbk,.js-cart-item,.js-ajax-cart-list')) return;
+    var t = climb(el, root, btn);
+    if (t !== root && !t.contains(btn)) t.classList.add('sbk-hide');
+  }
+  function hideOriginals(root, btn) {
+    var all = root.querySelectorAll('*'), i, el, t;
+    for (i = 0; i < all.length; i++) {
+      el = all[i];
+      if (el.closest('.sbk') || el.closest('.sbk-hide')) continue;
+      t = own(el);
+      if (!t || t.length > 140) continue;
+      if (/^(sub)?total:?$/i.test(t) || /env[ií]o gratis/i.test(t) || (/transferencia/i.test(t) && /%|off/i.test(t))) ocultar(el, root, btn);
+    }
+    var bars = root.querySelectorAll('[role="progressbar"],.progress,.progress-bar');
+    for (i = 0; i < bars.length; i++) ocultar(bars[i], root, btn);
+    btn.classList.add('sbk-hide');
+  }
+
+  /* ---------- Colocar el bloque de arriba (contador + envío) ---------- */
+  function placeTop(root, top, pay) {
+    var list = root.querySelector('.js-ajax-cart-list');
+    if (list && list.parentNode) { list.parentNode.insertBefore(top, list); return; }
+    var it = root.querySelector('.js-cart-item');
+    if (it && it.parentNode) {
+      var par = it.parentNode;
+      if (par !== root && !par.contains(pay)) par.parentNode.insertBefore(top, par);
+      else par.insertBefore(top, it);
+      return;
+    }
+    pay.parentNode.insertBefore(top, pay);
+  }
+
+  /* ---------- Revisar y armar todo (se repite cuando cambia el carrito) ---------- */
+  function ensure() {
+    var btn = findSubmit();
+    if (!btn) return;
+    var root = getRoot(btn);
+    if (!root) return;
+    var total = readTotal(root);
+    var pay = root.querySelector('.sbk-pay'), top = root.querySelector('.sbk-top');
+    if (!(total > 0)) {
+      if (pay || top) {
+        stop();
+        if (pay) pay.remove();
+        if (top) top.remove();
+        btn.classList.remove('sbk-hide');
+        start();
+      }
+      return;
+    }
+    stop();
+    try {
+      expira();
+      if (!pay) { pay = buildPay(); btn.parentNode.insertBefore(pay, btn); }
+      if (!top) {
+        top = buildTop();
+        placeTop(root, top, pay);
+        if ('IntersectionObserver' in window) {
+          if (!io) io = new IntersectionObserver(function (es) {
+            es.forEach(function (e) { if (e.isIntersecting) animar(e.target); });
+          });
+          io.observe(top);
+        }
+      }
+      updateTop(top, total);
+      updatePay(pay, total);
+      hideOriginals(root, btn);
+      tick();
+    } finally { start(); }
+  }
+
+  function schedule() {
+    if (pend) return;
+    pend = true;
+    requestAnimationFrame(function () { pend = false; ensure(); });
+  }
+  function start() { if (mo) mo.observe(D.body, { childList: true, subtree: true, characterData: true }); }
+  function stop() { if (mo) mo.disconnect(); }
+
+  function init() {
+    if (!D.querySelector('link[href*="family=Anton"]') || !D.querySelector('link[href*="family=Poppins"]')) {
+      var f = D.createElement('link');
+      f.rel = 'stylesheet';
+      f.href = 'https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@400;500;600;700;800&display=swap';
+      D.head.appendChild(f);
+    }
+    var st = D.createElement('style');
+    st.id = 'sbkStyles';
+    st.textContent = css;
+    D.head.appendChild(st);
+
+    /* Los dos botones continúan la compra con el botón original del carrito */
+    D.addEventListener('click', function (e) {
+      var g = e.target.closest && e.target.closest('[data-sbk-go]');
+      if (!g) return;
+      e.preventDefault();
+      var b = findSubmit();
+      if (b && !b.disabled) b.click();
+    });
+
+    if ('MutationObserver' in window) {
+      mo = new MutationObserver(function (recs) {
+        for (var i = 0; i < recs.length; i++) {
+          var t = recs[i].target;
+          if (t.nodeType !== 1) t = t.parentElement;
+          if (!t || !t.closest || !t.closest('.sbk')) { schedule(); return; }
+        }
+      });
+      start();
+    }
+    ensure();
+    setTimeout(ensure, 800);
+    setTimeout(ensure, 2500);
+    setInterval(tick, 1000);
+  }
+  if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', init); else init();
 })();
