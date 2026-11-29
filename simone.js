@@ -2620,17 +2620,20 @@
 
 /* ===== Ventana (modal) ===== */
 .sbgm{--n:#2f4058;--blue:#0b5fe0;--sky:#b5d8f7;--pale:#eaf3fb;--bg:#f5f9fd;--line:#dce7f2;--ink:#16202e;
-  position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;
+  position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:20px;
   background:rgba(14,22,34,.62);opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s;
   font-family:"Poppins",-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:var(--ink)}
 .sbgm *{box-sizing:border-box;margin:0;padding:0}
 .sbgm.on{opacity:1;visibility:visible}
-.sbgm-box{position:relative;width:100%;max-width:760px;max-height:calc(100vh - 40px);overflow-y:auto;background:#fff;border-radius:28px;padding:20px;
+.sbgm-sc{max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:20px}
+.sbgm-cl{display:block;width:100%;margin-top:14px;padding:14px;border:1.5px solid var(--line);border-radius:999px;background:#fff;color:var(--n);font-family:inherit;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
+.sbgm-cl:hover{background:var(--pale)}
+.sbgm-box{position:relative;width:100%;max-width:760px;overflow:hidden;background:#fff;border-radius:28px;padding:0;
   transform:translateY(24px) scale(.97);transition:transform .35s cubic-bezier(.2,.9,.2,1);box-shadow:0 30px 70px rgba(0,0,0,.4)}
 .sbgm.on .sbgm-box{transform:none}
 .sbgm-x{position:absolute;top:12px;right:12px;z-index:3;width:42px;height:42px;border:0;border-radius:50%;background:#fff;color:var(--ink);font-size:24px;line-height:1;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.18);display:grid;place-items:center;transition:transform .25s}
 .sbgm-x:hover{transform:rotate(90deg)}
-.sbgm-hd{padding:26px 28px;border-radius:20px;color:#fff;background:linear-gradient(135deg,#3b506d 0%,#2f4058 55%,#1b2839 100%)}
+.sbgm-hd{padding:26px 64px 26px 28px;border-radius:20px;color:#fff;background:linear-gradient(135deg,#3b506d 0%,#2f4058 55%,#1b2839 100%)}
 .sbgm-hd small{display:block;font-size:12px;font-weight:600;letter-spacing:.3em;text-transform:uppercase;color:var(--sky)}
 .sbgm-hd h3{margin:8px 0 8px;font-family:"Anton","Bebas Neue",Impact,"Arial Narrow",sans-serif;font-weight:400;font-size:clamp(1.9rem,4.5vw,2.6rem);line-height:1.05;letter-spacing:.01em;text-transform:uppercase;color:#fff}
 .sbgm-hd h3 em{font-style:normal;color:var(--sky)}
@@ -2681,7 +2684,8 @@
 .sbgm-wa svg{width:19px;height:19px;fill:currentColor}
 @media(max-width:700px){
   .sbgm{padding:0;align-items:flex-end}
-  .sbgm-box{max-height:92vh;border-radius:26px 26px 0 0;padding:14px;transform:translateY(40px)}
+  .sbgm-box{border-radius:26px 26px 0 0;transform:translateY(40px)}
+  .sbgm-sc{max-height:92vh;max-height:92dvh;padding:14px 14px 22px}
   .sbgm-hd{padding:22px 18px}
   .sbgm-main{grid-template-columns:1fr;gap:16px}
   .sbgm-img{display:none}
@@ -2780,6 +2784,7 @@
     modal.innerHTML =
       '<div class="sbgm-box">' +
         '<button type="button" class="sbgm-x" aria-label="Cerrar">×</button>' +
+        '<div class="sbgm-sc">' +
         '<div class="sbgm-hd"><small>Guía de talles</small><h3>Encontrá tu <em>talle ideal</em></h3>' +
           '<p>Medí la plantilla de una zapatilla que ya te quede cómoda y buscá tu medida (talles argentinos).</p></div>' +
         '<div class="sbgm-main">' +
@@ -2799,9 +2804,10 @@
         '<div class="sbgm-lg"></div><div class="sbgm-grid"></div>' +
         '<p class="sbgm-note">Si estás entre dos medidas, elegí el talle más grande. Ante la duda, escribinos y te ayudamos.</p>' +
         '<a class="sbgm-wa" href="/contacto/" data-sbwa="" target="_blank" rel="noopener"><i>' + WA + '</i>Consultar por WhatsApp</a>' +
-      '</div>';
+        '<button type="button" class="sbgm-cl">Cerrar guía</button>' +
+      '</div></div>';
     document.body.appendChild(modal);
-    box = modal.querySelector('.sbgm-box');
+    box = modal.querySelector('.sbgm-sc');
 
     var input = modal.querySelector('#sbgmIn'), res = modal.querySelector('.sbgm-res');
     function calcular() {
@@ -2833,7 +2839,7 @@
       if (p) elegir(p.getAttribute('data-pick') || p.getAttribute('data-t'));
     });
 
-    modal.addEventListener('click', function (e) { if (e.target === modal || e.target.closest('.sbgm-x')) cerrar(); });
+    modal.addEventListener('click', function (e) { if (e.target === modal || e.target.closest('.sbgm-x,.sbgm-cl')) cerrar(); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && modal.classList.contains('on')) cerrar(); });
   }
 
