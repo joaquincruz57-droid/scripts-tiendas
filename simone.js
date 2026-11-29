@@ -2548,3 +2548,349 @@
   }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', init); else init();
 })();
+/* ====== GUÍA DE TALLES · Simone Shoes ======
+   PEGAR AL FINAL de tu código (después del bloque del CARRITO).
+   Solo en páginas de producto. Hace dos cosas:
+   1) Agranda y mejora los cuadritos de talle.
+   2) Agrega debajo una tarjeta "Guía de talles" que abre una ventana con
+      calculadora (medí la plantilla y te dice el talle) + tabla + WhatsApp.
+   Editá la tabla en el bloque TALLES: [talle, largo de plantilla en cm].
+   La tabla muestra TODOS los talles y marca ✓ los que este producto tiene en stock y ✕ los que no
+   (lo lee solo de los talles de cada producto, no hay que configurar nada por producto). */
+(function () {
+  if (window.__sbGuia) return;
+  if (!/\/productos\/[^\/]+/i.test(location.pathname.replace(/\/+$/, ''))) return;
+  window.__sbGuia = true;
+
+  /* ---------- Tabla de talles (editable): [talle, cm de plantilla] ---------- */
+  var TALLES = [
+    [34, 23.5], [35, 24], [36, 24.5], [37, 25], [38, 25.5], [39, 26],
+    [40, 26.5], [41, 27], [42, 27.5], [43, 28], [44, 29]
+  ];
+  var MENSAJE = 'Hola! Tengo una duda con el talle de: ';
+
+  var css = `
+/* ===== Cuadritos de talle más grandes ===== */
+.js-product-variants .btn-variant,.js-product-variants-group .btn-variant,.js-product-variants .js-insta-variant,.js-product-variants-group .js-insta-variant,.js-product-variants .insta-variant{
+  min-width:58px !important;height:52px !important;padding:0 16px !important;margin:0 10px 10px 0 !important;
+  display:inline-flex !important;align-items:center;justify-content:center;
+  border:1.5px solid #dce7f2 !important;border-radius:14px !important;background:#fff !important;
+  font-family:"Poppins",-apple-system,Arial,sans-serif !important;font-size:16px !important;font-weight:600 !important;line-height:1 !important;
+  color:#16202e !important;text-decoration:none !important;cursor:pointer;
+  transition:background .2s,border-color .2s,color .2s,transform .2s,box-shadow .2s;
+}
+.js-product-variants .btn-variant:hover,.js-product-variants-group .btn-variant:hover,.js-product-variants .js-insta-variant:hover{
+  border-color:#2f4058 !important;transform:translateY(-2px);box-shadow:0 8px 16px rgba(47,64,88,.16);
+}
+.js-product-variants .btn-variant.selected,.js-product-variants .btn-variant.active,.js-product-variants .js-insta-variant.selected,.js-product-variants .js-insta-variant.active,
+.js-product-variants-group .btn-variant.selected,.js-product-variants-group .btn-variant.active{
+  background:#2f4058 !important;border-color:#2f4058 !important;color:#fff !important;box-shadow:0 8px 18px rgba(47,64,88,.3);
+}
+.js-product-variants .btn-variant .btn-variant-content{color:inherit !important;font:inherit !important;line-height:1 !important;display:block}
+.js-product-variants a.js-insta-variant.btn-variant.selected,.js-product-variants a.js-insta-variant.btn-variant.selected:hover{
+  background:#2f4058 !important;border-color:#2f4058 !important;color:#fff !important;
+}
+.js-product-variants .btn-variant.disabled,.js-product-variants .btn-variant.out-of-stock,.js-product-variants .js-insta-variant.disabled,
+.js-product-variants-group .btn-variant.disabled,.js-product-variants-group .btn-variant.out-of-stock{
+  opacity:.45;color:#8a96a5 !important;background:linear-gradient(to top right,transparent calc(50% - 1px),#b6c2d0 50%,transparent calc(50% + 1px)),#f5f9fd !important;box-shadow:none;transform:none;
+}
+@media(max-width:700px){
+  .js-product-variants .btn-variant,.js-product-variants-group .btn-variant,.js-product-variants .js-insta-variant,.js-product-variants-group .js-insta-variant{
+    min-width:52px !important;height:48px !important;font-size:15px !important;margin:0 8px 8px 0 !important;
+  }
+}
+
+/* ===== Tarjeta bajo los talles ===== */
+.sbg{--n:#2f4058;--blue:#0b5fe0;--sky:#b5d8f7;--pale:#eaf3fb;--line:#dce7f2;--ink:#16202e;
+  display:flex;align-items:center;gap:14px;width:100%;margin:6px 0 18px;padding:14px 18px;
+  border:1px solid var(--sky);border-left:5px solid var(--blue);border-radius:16px;background:var(--pale);
+  font-family:"Poppins",-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:var(--ink);box-sizing:border-box}
+.sbg *{box-sizing:border-box}
+.sbg-ic{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--n);color:#fff}
+.sbg-ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sbg-tx{flex:1;min-width:0;font-size:14px;line-height:1.35;color:#3b4656}
+.sbg-tx b{display:block;font-size:15px;font-weight:700;color:var(--ink)}
+.sbg-btn{flex:none;border:0;cursor:pointer;padding:12px 20px;border-radius:999px;background:var(--n);color:#fff;font-family:inherit;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;line-height:1;transition:background .25s,color .25s,transform .25s}
+.sbg-btn:hover{background:var(--sky);color:var(--n);transform:translateY(-2px)}
+@media(max-width:600px){
+  .sbg{flex-wrap:wrap;padding:14px;gap:12px}
+  .sbg-tx{flex:1 1 calc(100% - 60px)}
+  .sbg-btn{width:100%;padding:14px 20px}
+}
+
+/* ===== Ventana (modal) ===== */
+.sbgm{--n:#2f4058;--blue:#0b5fe0;--sky:#b5d8f7;--pale:#eaf3fb;--bg:#f5f9fd;--line:#dce7f2;--ink:#16202e;
+  position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;
+  background:rgba(14,22,34,.62);opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s;
+  font-family:"Poppins",-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:var(--ink)}
+.sbgm *{box-sizing:border-box;margin:0;padding:0}
+.sbgm.on{opacity:1;visibility:visible}
+.sbgm-box{position:relative;width:100%;max-width:760px;max-height:calc(100vh - 40px);overflow-y:auto;background:#fff;border-radius:28px;padding:20px;
+  transform:translateY(24px) scale(.97);transition:transform .35s cubic-bezier(.2,.9,.2,1);box-shadow:0 30px 70px rgba(0,0,0,.4)}
+.sbgm.on .sbgm-box{transform:none}
+.sbgm-x{position:absolute;top:12px;right:12px;z-index:3;width:42px;height:42px;border:0;border-radius:50%;background:#fff;color:var(--ink);font-size:24px;line-height:1;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.18);display:grid;place-items:center;transition:transform .25s}
+.sbgm-x:hover{transform:rotate(90deg)}
+.sbgm-hd{padding:26px 28px;border-radius:20px;color:#fff;background:linear-gradient(135deg,#3b506d 0%,#2f4058 55%,#1b2839 100%)}
+.sbgm-hd small{display:block;font-size:12px;font-weight:600;letter-spacing:.3em;text-transform:uppercase;color:var(--sky)}
+.sbgm-hd h3{margin:8px 0 8px;font-family:"Anton","Bebas Neue",Impact,"Arial Narrow",sans-serif;font-weight:400;font-size:clamp(1.9rem,4.5vw,2.6rem);line-height:1.05;letter-spacing:.01em;text-transform:uppercase;color:#fff}
+.sbgm-hd h3 em{font-style:normal;color:var(--sky)}
+.sbgm-hd p{font-size:14.5px;line-height:1.5;color:rgba(255,255,255,.85)}
+.sbgm-main{display:grid;grid-template-columns:200px 1fr;gap:22px;margin-top:20px;align-items:start}
+.sbgm-img{border-radius:20px;background:var(--pale);padding:18px 10px;display:grid;place-items:center}
+.sbgm-img svg{width:100%;max-width:150px;height:auto}
+.sbgm-steps{list-style:none;display:grid;gap:12px;margin-bottom:18px}
+.sbgm-steps li{display:flex;align-items:center;gap:12px;font-size:14.5px;line-height:1.4}
+.sbgm-steps b{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--n);color:#fff;font-size:13px;font-weight:700}
+.sbgm-lab{display:block;margin-bottom:8px;font-size:14px;font-weight:700}
+.sbgm-in{position:relative}
+.sbgm-in input{width:100%;height:54px;padding:0 54px 0 18px;border:1.5px solid var(--line);border-radius:16px;background:#fff;font-family:inherit;font-size:17px;font-weight:600;color:var(--ink);outline:none;transition:border-color .2s,box-shadow .2s}
+.sbgm-in input:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(11,95,224,.12)}
+.sbgm-in span{position:absolute;right:18px;top:50%;transform:translateY(-50%);font-size:14px;color:#7b8898;pointer-events:none}
+.sbgm-res{margin-top:12px;padding:14px 18px;border-radius:14px;background:var(--bg);font-size:14.5px;line-height:1.45;color:#4a5566;transition:background .25s,color .25s}
+.sbgm-res b{font-weight:800}
+.sbgm-res.ok{background:var(--n);color:#fff}
+.sbgm-res.ok strong{font-family:"Anton","Bebas Neue",Impact,sans-serif;font-weight:400;font-size:1.9rem;letter-spacing:.03em;color:var(--sky);vertical-align:-2px;margin:0 4px}
+.sbgm-res.err{background:#fff4f2;color:#a3321f}
+.sbgm-h{margin:24px 0 12px;font-size:15px;font-weight:700}
+.sbgm-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.sbgm-t{padding:12px 4px;text-align:center;border:1.5px solid var(--line);border-radius:14px;background:#fff;transition:background .25s,border-color .25s,color .25s,transform .25s}
+.sbgm-t b{display:block;font-size:19px;font-weight:800;line-height:1.1}
+.sbgm-t span{display:block;margin-top:3px;font-size:12.5px;color:#6b7684}
+.sbgm-t.hit{background:var(--n);border-color:var(--n);color:#fff;transform:translateY(-3px);box-shadow:0 10px 20px rgba(47,64,88,.3)}
+.sbgm-t.hit span{color:var(--sky)}
+.sbgm-t{position:relative}
+.sbgm-t.ok{cursor:pointer;border-color:#9fd3b0;background:#f3fbf6}
+.sbgm-t.ok:hover{transform:translateY(-2px);box-shadow:0 8px 16px rgba(47,64,88,.14)}
+.sbgm-t.ok::after{content:"✓";position:absolute;top:5px;right:8px;font-size:12px;font-weight:800;color:#1a9a4a}
+.sbgm-t.no{background:#f5f6f8;color:#a2acb8;border-style:dashed}
+.sbgm-t.no b{text-decoration:line-through}
+.sbgm-t.no::after{content:"✕";position:absolute;top:4px;right:8px;font-size:12px;font-weight:800;color:#c0392b}
+.sbgm-t.hit.ok{background:var(--n);border-color:var(--n);color:#fff}
+.sbgm-t.hit.ok::after{color:#7ee2a0}
+.sbgm-t.hit.no{border-color:#c0392b;color:#a2acb8}
+.sbgm-lg{display:flex;flex-wrap:wrap;gap:6px 18px;margin:-2px 0 12px;font-size:13px;color:#5a6676}
+.sbgm-lg b{font-weight:800;margin-right:4px}
+.sbgm-lg b.ok{color:#1a9a4a}
+.sbgm-lg b.no{color:#c0392b}
+.sbgm-res.warn{background:#fff8e6;color:#8a5a00}
+.sbgm-pick{display:inline-block;margin-left:12px;border:0;border-radius:999px;padding:9px 16px;background:var(--sky);color:var(--n);font-family:inherit;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;vertical-align:middle}
+.sbgm-note{margin-top:14px;font-size:13.5px;line-height:1.5;color:#6b7684}
+.sbgm-wa{display:inline-flex;align-items:center;gap:12px;margin-top:16px;padding:13px 26px 13px 14px;border-radius:999px;background:#25d366;color:#06301a !important;font-size:12.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;line-height:1;text-decoration:none !important;box-shadow:0 12px 24px rgba(37,211,102,.32);transition:transform .25s,box-shadow .25s}
+.sbgm-wa:hover{transform:translateY(-2px);box-shadow:0 18px 30px rgba(37,211,102,.42)}
+.sbgm-wa i{flex:none;width:34px;height:34px;border-radius:50%;background:#fff;display:grid;place-items:center;color:#25d366}
+.sbgm-wa svg{width:19px;height:19px;fill:currentColor}
+@media(max-width:700px){
+  .sbgm{padding:0;align-items:flex-end}
+  .sbgm-box{max-height:92vh;border-radius:26px 26px 0 0;padding:14px;transform:translateY(40px)}
+  .sbgm-hd{padding:22px 18px}
+  .sbgm-main{grid-template-columns:1fr;gap:16px}
+  .sbgm-img{display:none}
+  .sbgm-grid{grid-template-columns:repeat(4,1fr);gap:8px}
+  .sbgm-t b{font-size:17px}
+  .sbgm-wa{width:100%;justify-content:center}
+}
+@media(prefers-reduced-motion:reduce){.sbgm,.sbgm-box,.sbgm-t,.sbg-btn{transition:none}}`;
+
+  var RULER = '<svg viewBox="0 0 24 24"><path d="M3 17L17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/></svg>';
+  var WA = '<svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>';
+  var INSOLE = '<svg viewBox="0 0 120 300" aria-hidden="true">' +
+    '<path d="M60 14c-19 0-29 18-29 44 0 24 9 38 9 66 0 30-15 50-15 88 0 34 15 54 35 54s35-20 35-54c0-38-15-58-15-88 0-28 9-42 9-66 0-26-10-44-29-44z" fill="#fff" stroke="#2f4058" stroke-width="3"/>' +
+    '<path d="M8 14h104M8 286h104" stroke="#0b5fe0" stroke-width="2" stroke-dasharray="6 5"/>' +
+    '<path d="M108 24v252M104 34l4-10 4 10M104 266l4 10 4-10" stroke="#0b5fe0" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<text x="60" y="52" text-anchor="middle" font-size="12" font-family="Poppins,Arial" fill="#2f4058" font-weight="600">PUNTA</text>' +
+    '<text x="60" y="262" text-anchor="middle" font-size="12" font-family="Poppins,Arial" fill="#2f4058" font-weight="600">TALÓN</text></svg>';
+
+  function cm(n) { return String(n).replace('.', ',') + ' cm'; }
+  function titulo() {
+    var h = document.querySelector('h1.spp-title') || document.querySelector('h1');
+    return h ? h.textContent.trim() : document.title;
+  }
+
+  /* ---------- Stock de ESTE producto: se lee de los talles de la página ---------- */
+  function grupoTalle() {
+    var gs = document.querySelectorAll('.js-product-variants-group'), i, j, lb, bs, num;
+    for (i = 0; i < gs.length; i++) {
+      lb = gs[i].querySelector('label');
+      if (lb && /talle|size|n[uú]mero/i.test(lb.textContent)) return gs[i];
+    }
+    for (i = 0; i < gs.length; i++) {
+      bs = gs[i].querySelectorAll('.js-insta-variant');
+      if (!bs.length) continue;
+      num = true;
+      for (j = 0; j < bs.length; j++) { if (!/^\d+([.,]5)?$/.test((bs[j].getAttribute('data-option') || '').trim())) num = false; }
+      if (num) return gs[i];
+    }
+    return null;
+  }
+  function botones() {
+    var g = grupoTalle();
+    return g ? g.querySelectorAll('.js-insta-variant,a.btn-variant') : [];
+  }
+  function leerTalles() {
+    var g = grupoTalle();
+    if (!g) return null;
+    var bs = botones(), sel = g.querySelector('select'), m = {}, i, k, off, op;
+    if (!bs.length) return null;
+    for (i = 0; i < bs.length; i++) {
+      k = (bs[i].getAttribute('data-option') || bs[i].getAttribute('title') || '').trim();
+      if (!k) continue;
+      off = /(^|\s)(disabled|out-of-stock|unavailable|no-stock)(\s|$)/.test(bs[i].className) || bs[i].getAttribute('aria-disabled') === 'true';
+      if (sel) {
+        op = sel.querySelector('option[value="' + k + '"]');
+        if (op && op.disabled) off = true;
+      }
+      if (m[k] !== true) m[k] = !off;
+    }
+    return m;
+  }
+  function estadoTalle(n) {
+    var m = leerTalles();
+    if (!m) return null;
+    return m[String(n)] ? 'ok' : 'no';
+  }
+  function elegir(n) {
+    var bs = botones(), i, k;
+    for (i = 0; i < bs.length; i++) {
+      k = (bs[i].getAttribute('data-option') || bs[i].getAttribute('title') || '').trim();
+      if (k === String(n)) { bs[i].click(); break; }
+    }
+    cerrar();
+  }
+  function pintarGrilla() {
+    var m = leerTalles();
+    modal.querySelector('.sbgm-grid').innerHTML = TALLES.map(function (t) {
+      var cls = m ? (m[String(t[0])] ? ' ok' : ' no') : '';
+      return '<div class="sbgm-t' + cls + '" data-t="' + t[0] + '"><b>' + t[0] + '</b><span>' + cm(t[1]) + '</span></div>';
+    }).join('');
+    modal.querySelector('.sbgm-lg').innerHTML = m
+      ? '<span><b class="ok">✓</b>Disponible: tocalo para elegirlo</span><span><b class="no">✕</b>Sin stock</span>'
+      : '';
+  }
+
+  var modal = null, box = null;
+
+  function crearModal() {
+    if (modal) return;
+    modal = document.createElement('div');
+    modal.className = 'sbgm';
+    modal.id = 'sbGuiaModal';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-label', 'Guía de talles');
+    modal.innerHTML =
+      '<div class="sbgm-box">' +
+        '<button type="button" class="sbgm-x" aria-label="Cerrar">×</button>' +
+        '<div class="sbgm-hd"><small>Guía de talles</small><h3>Encontrá tu <em>talle ideal</em></h3>' +
+          '<p>Medí la plantilla de una zapatilla que ya te quede cómoda y buscá tu medida (talles argentinos).</p></div>' +
+        '<div class="sbgm-main">' +
+          '<div class="sbgm-img">' + INSOLE + '</div>' +
+          '<div>' +
+            '<ol class="sbgm-steps">' +
+              '<li><b>1</b>Sacá la plantilla de una zapatilla que te quede cómoda.</li>' +
+              '<li><b>2</b>Medí en línea recta del talón a la punta.</li>' +
+              '<li><b>3</b>Buscá ese número en la tabla o escribilo acá y te mostramos tu talle.</li>' +
+            '</ol>' +
+            '<label class="sbgm-lab" for="sbgmIn">Largo de la plantilla</label>' +
+            '<div class="sbgm-in"><input id="sbgmIn" type="text" inputmode="decimal" placeholder="Ej: 26,5" autocomplete="off"><span>cm</span></div>' +
+            '<div class="sbgm-res" aria-live="polite">Escribí el largo y te mostramos tu talle.</div>' +
+          '</div>' +
+        '</div>' +
+        '<p class="sbgm-h">Tabla de talles</p>' +
+        '<div class="sbgm-lg"></div><div class="sbgm-grid"></div>' +
+        '<p class="sbgm-note">Si estás entre dos medidas, elegí el talle más grande. Ante la duda, escribinos y te ayudamos.</p>' +
+        '<a class="sbgm-wa" href="/contacto/" data-sbwa="" target="_blank" rel="noopener"><i>' + WA + '</i>Consultar por WhatsApp</a>' +
+      '</div>';
+    document.body.appendChild(modal);
+    box = modal.querySelector('.sbgm-box');
+
+    var input = modal.querySelector('#sbgmIn'), res = modal.querySelector('.sbgm-res');
+    function calcular() {
+      [].forEach.call(modal.querySelectorAll('.sbgm-t'), function (c) { c.classList.remove('hit'); });
+      res.className = 'sbgm-res';
+      if (!input.value.trim()) { res.textContent = 'Escribí el largo y te mostramos tu talle.'; return; }
+      var v = parseFloat(String(input.value).replace(',', '.'));
+      if (!v || v < 15 || v > 40) { res.className = 'sbgm-res err'; res.textContent = 'Revisá el número: medí la plantilla en centímetros (ej: 26,5).'; return; }
+      var max = TALLES[TALLES.length - 1];
+      if (v > max[1]) { res.className = 'sbgm-res err'; res.innerHTML = 'Tu medida es mayor a la de nuestra tabla. <b>Escribinos por WhatsApp</b> y te ayudamos.'; return; }
+      var t = TALLES[0];
+      for (var i = 0; i < TALLES.length; i++) { if (TALLES[i][1] >= v) { t = TALLES[i]; break; } }
+      var hit = modal.querySelector('.sbgm-t[data-t="' + t[0] + '"]');
+      if (hit) hit.classList.add('hit');
+      var st = estadoTalle(t[0]);
+      if (st === 'no') {
+        res.className = 'sbgm-res warn';
+        res.innerHTML = 'Tu talle es <b>' + t[0] + '</b> (' + cm(t[1]) + '), pero <b>no hay stock</b> en este modelo. Escribinos por WhatsApp y te ayudamos.';
+        return;
+      }
+      res.className = 'sbgm-res ok';
+      res.innerHTML = 'Tu talle es<strong>' + t[0] + '</strong>(' + cm(t[1]) + ')' +
+        (st === 'ok' ? '<button type="button" class="sbgm-pick" data-pick="' + t[0] + '">Elegir este talle</button>' : '');
+    }
+    input.addEventListener('input', calcular);
+    modal._calc = calcular;
+    modal.addEventListener('click', function (e) {
+      var p = e.target.closest && e.target.closest('[data-pick],.sbgm-t.ok');
+      if (p) elegir(p.getAttribute('data-pick') || p.getAttribute('data-t'));
+    });
+
+    modal.addEventListener('click', function (e) { if (e.target === modal || e.target.closest('.sbgm-x')) cerrar(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && modal.classList.contains('on')) cerrar(); });
+  }
+
+  var prevOverflow = '';
+  function abrir() {
+    crearModal();
+    pintarGrilla();
+    modal._calc();
+    var wa = modal.querySelector('.sbgm-wa');
+    wa.setAttribute('data-sbwa', MENSAJE + titulo());
+    wa.setAttribute('href', window.__sbWA ? window.__sbWA(MENSAJE + titulo()) : '/contacto/');
+    prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    box.scrollTop = 0;
+    modal.classList.add('on');
+  }
+  function cerrar() {
+    modal.classList.remove('on');
+    document.body.style.overflow = prevOverflow;
+  }
+
+  /* ---------- Tarjeta bajo las variantes ---------- */
+  var card = document.createElement('div');
+  card.className = 'sbg';
+  card.id = 'sbGuia';
+  card.innerHTML =
+    '<span class="sbg-ic">' + RULER + '</span>' +
+    '<span class="sbg-tx"><b>¿Dudas con tu talle?</b>Medí tu plantilla y te decimos cuál elegir.</span>' +
+    '<button type="button" class="sbg-btn">Ver guía de talles</button>';
+  card.querySelector('.sbg-btn').addEventListener('click', abrir);
+
+  function ancla() {
+    var g = document.querySelectorAll('.js-product-variants');
+    if (g.length) return g[g.length - 1];
+    var b = document.querySelector('.btn-variant,.js-insta-variant,.insta-variant');
+    if (b) return b.closest('.js-product-variants-group,.product-variants,.form-group') || b.parentElement;
+    return null;
+  }
+  function ubicar() {
+    var a = ancla();
+    if (!a) return;
+    if (a.nextElementSibling !== card) a.insertAdjacentElement('afterend', card);
+  }
+
+  function iniciar() {
+    var st = document.createElement('style');
+    st.id = 'sbgStyles';
+    st.textContent = css;
+    document.head.appendChild(st);
+    if (!document.querySelector('link[href*="family=Poppins"]') || !document.querySelector('link[href*="family=Anton"]')) {
+      var f = document.createElement('link');
+      f.rel = 'stylesheet';
+      f.href = 'https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@400;500;600;700;800&display=swap';
+      document.head.appendChild(f);
+    }
+    ubicar();
+    var n = 0, t = setInterval(function () { ubicar(); if (++n > 60) clearInterval(t); }, 500);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
+})();
