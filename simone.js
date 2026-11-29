@@ -2965,8 +2965,8 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 })();
-/* ====== SELLO "PÁGINA DISEÑADA POR" · Joaquín Cruz ======
-   PEGAR AL FINAL de tu código. Va al final del pie de página, en todas las páginas.
+/* ====== SELLO "PÁGINA DISEÑADA POR" · Joaquín Cruz (versión compacta) ======
+   PEGAR AL FINAL de tu código (reemplaza al sello anterior). Va al final del pie de página.
    Al tocarlo abre tu Instagram en una pestaña nueva. Editá los datos en el bloque DATOS. */
 (function () {
   if (window.__sbCredito || document.getElementById('sbCredito')) return;
@@ -2982,49 +2982,42 @@
 
   /* ---------- CSS ---------- */
   var css = `
-.sbx{display:flex;justify-content:center;width:100%;padding:30px 16px 40px;box-sizing:border-box}
+.sbx{display:flex;justify-content:center;width:100%;padding:14px 16px 18px;box-sizing:border-box}
 .sbx *{box-sizing:border-box;margin:0;padding:0}
 .sbx-pill{
-  display:inline-flex;align-items:center;gap:14px;max-width:100%;
-  padding:9px 24px 9px 10px;border-radius:999px;
+  display:inline-flex;align-items:center;gap:10px;max-width:100%;
+  padding:5px 14px 5px 5px;border-radius:999px;
   background:#fff;border:1px solid #dfe3e8;
-  box-shadow:0 8px 22px rgba(0,0,0,.14);
+  box-shadow:0 6px 16px rgba(0,0,0,.16);
   text-decoration:none !important;color:#16202e !important;
   font-family:"Poppins",-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
-  transition:transform .3s cubic-bezier(.2,.9,.2,1),box-shadow .3s,border-color .3s;
+  transition:transform .3s cubic-bezier(.2,.9,.2,1),box-shadow .3s;
 }
-.sbx-pill:hover{transform:translateY(-3px);box-shadow:0 14px 28px rgba(0,0,0,.2);border-color:#c9a8ff}
+.sbx-pill:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(0,0,0,.24)}
 .sbx-logo{
-  flex:none;width:54px;height:54px;border-radius:50%;
-  display:grid;place-items:center;overflow:hidden;
-  background:#fff;border:1.5px solid #16202e;
+  flex:none;width:40px;height:40px;border-radius:50%;
+  overflow:hidden;background:#000;
 }
-.sbx-logo img{display:block;width:100%;height:100%;object-fit:contain;padding:6px;max-width:none}
-.sbx-tx{display:flex;flex-direction:column;gap:3px;min-width:0;line-height:1;text-align:left}
-.sbx-tx small{
-  font-size:11px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;
-  color:#7b8490;white-space:nowrap;
-}
-.sbx-tx strong{
-  font-size:21px;font-weight:700;letter-spacing:-.01em;color:#16202e;white-space:nowrap;
-}
+.sbx-logo img{display:block;width:100%;height:100%;max-width:none;object-fit:cover;border-radius:50%;transform:scale(1.12)}
+.sbx-tx{display:flex;flex-direction:column;gap:2px;min-width:0;line-height:1;text-align:left}
+.sbx-tx small{font-size:9px;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:#7b8490;white-space:nowrap}
+.sbx-tx strong{font-size:15px;font-weight:700;letter-spacing:-.01em;color:#16202e;white-space:nowrap}
 .sbx-ar{
-  flex:none;width:30px;height:30px;margin-left:4px;border-radius:50%;
-  display:grid;place-items:center;background:#16202e;
-  transition:background .3s,transform .3s;
+  flex:none;width:22px;height:22px;margin-left:2px;border-radius:50%;
+  display:grid;place-items:center;background:#16202e;transition:background .3s;
 }
-.sbx-ar svg{width:14px;height:14px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s}
+.sbx-ar svg{width:11px;height:11px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s}
 .sbx-pill:hover .sbx-ar{background:#7a3cff}
-.sbx-pill:hover .sbx-ar svg{transform:translate(2px,-2px)}
+.sbx-pill:hover .sbx-ar svg{transform:translate(1px,-1px)}
 
 @media(max-width:600px){
-  .sbx{padding:24px 14px 96px} /* espacio abajo para que el botón de WhatsApp no tape el sello */
-  .sbx-pill{gap:12px;padding:8px 18px 8px 8px}
-  .sbx-logo{width:48px;height:48px}
-  .sbx-tx small{font-size:9.5px;letter-spacing:.16em}
-  .sbx-tx strong{font-size:18px}
-  .sbx-ar{width:26px;height:26px;margin-left:2px}
-  .sbx-ar svg{width:12px;height:12px}
+  .sbx{padding:10px 14px 16px}
+  .sbx-pill{gap:8px;padding:4px 11px 4px 4px}
+  .sbx-logo{width:34px;height:34px}
+  .sbx-tx small{font-size:8px;letter-spacing:.14em}
+  .sbx-tx strong{font-size:13.5px}
+  .sbx-ar{width:20px;height:20px}
+  .sbx-ar svg{width:10px;height:10px}
 }
 @media(prefers-reduced-motion:reduce){.sbx-pill,.sbx-ar,.sbx-ar svg{transition:none}}`;
 
