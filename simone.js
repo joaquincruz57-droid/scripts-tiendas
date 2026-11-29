@@ -2900,3 +2900,68 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 })();
+/* ====== AVISO DE TALLE · Simone Shoes ======
+   PEGAR AL FINAL de tu código (después del bloque de la GUÍA DE TALLES).
+   Solo en páginas de producto. Va entre el botón "Comprar" y el cuadro de "Envío gratis".
+   Al tocar "guía de talles" se abre la guía. Editá el texto en el bloque TEXTO. */
+(function () {
+  if (window.__sbAviso) return;
+  if (!/\/productos\/[^\/]+/i.test(location.pathname.replace(/\/+$/, ''))) return;
+  window.__sbAviso = true;
+
+  /* ---------- Texto (editable) ---------- */
+  var TEXTO_1 = 'Revisá las medidas en la ';
+  var TEXTO_LINK = 'guía de talles';
+  var TEXTO_2 = ' para estar seguro de que tu talle sea el correcto.';
+
+  /* ---------- CSS ---------- */
+  var css = `
+.sbv{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 14px;padding:14px 18px;
+  border:1px solid #f2d48a;border-left:5px solid #e8a317;border-radius:14px;background:#fff8e6;
+  font-family:"Poppins",-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#16202e;box-sizing:border-box}
+.sbv *{box-sizing:border-box}
+.sbv-ic{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#e8a317;color:#fff}
+.sbv-ic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.sbv-tx{flex:1;min-width:0;font-size:15px;line-height:1.4;color:#5c4308}
+.sbv-tx b{font-weight:700;color:#16202e}
+.sbv-lk{display:inline;padding:0;margin:0;border:0;background:none;cursor:pointer;font:inherit;font-weight:700;color:#0b5fe0;text-decoration:underline;text-underline-offset:3px}
+.sbv-lk:hover{color:#0948ae}
+@media(max-width:600px){
+  .sbv{padding:12px 14px;gap:12px}
+  .sbv-tx{font-size:14px}
+}`;
+
+  var ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3L2 20h20z"/><path d="M12 10v5M12 17.5h.01"/></svg>';
+
+  var el = document.createElement('div');
+  el.className = 'sbv';
+  el.id = 'sbAviso';
+  el.setAttribute('role', 'note');
+  el.innerHTML =
+    '<span class="sbv-ic">' + ICO + '</span>' +
+    '<span class="sbv-tx">' + TEXTO_1 + '<button type="button" class="sbv-lk">' + TEXTO_LINK + '</button>' + TEXTO_2 + '</span>';
+
+  /* Al tocar "guía de talles" se abre la guía */
+  el.querySelector('.sbv-lk').addEventListener('click', function () {
+    var b = document.querySelector('#sbGuia .sbg-btn');
+    if (b) b.click();
+  });
+
+  /* Ubicar entre el botón Comprar y el cuadro de envío gratis */
+  function ubicar() {
+    var ship = document.querySelector('.spp-after .spp-ship');
+    if (!ship) return false;
+    if (ship.previousElementSibling !== el) ship.insertAdjacentElement('beforebegin', el);
+    return true;
+  }
+
+  function iniciar() {
+    var st = document.createElement('style');
+    st.id = 'sbvStyles';
+    st.textContent = css;
+    document.head.appendChild(st);
+    ubicar();
+    var n = 0, t = setInterval(function () { ubicar(); if (++n > 60) clearInterval(t); }, 400);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
+})();
