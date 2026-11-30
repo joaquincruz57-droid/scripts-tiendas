@@ -1,3 +1,11 @@
+/* ====== DESCUENTO POR TRANSFERENCIA · UN SOLO LUGAR ======
+   Cambiá este número y se actualiza en TODA la tienda
+   (anuncios, beneficios, tarjetas, producto, carrito, preguntas frecuentes y reseñas).
+   IMPORTANTE: tiene que ser el mismo % que configuraste en Tienda Nube
+   (Configuración > Medios de pago > Transferencia). */
+window.SB_DESC = 20;
+
+
 /* ====== BANNER SIMONE SHOES · Tienda Nube ======
    Se inserta solo en el inicio, arriba del slider / secciones.
    En las demás páginas no hace nada. */
@@ -266,7 +274,7 @@
   var ITEMS = [
     { icon: 'truck',  t: 'Envío gratis desde $90.000',  s: 'Llevamos tu pedido hasta tu casa' },
     { icon: 'card',   t: '3 cuotas sin interés',        s: 'Pagá en cuotas, sin recargo' },
-    { icon: 'tag',    t: '10% OFF transferencia',       s: 'Pagando por transferencia bancaria', hot: true },
+    { icon: 'tag',    t: window.SB_DESC + '% OFF transferencia', s: 'Pagando por transferencia bancaria', hot: true },
     { icon: 'chat',   t: 'Atención personalizada',      s: 'Te asesoramos antes y después' },
     { icon: 'shield', t: 'Compra segura',               s: 'Tus datos siempre protegidos' }
   ];
@@ -1096,7 +1104,7 @@
   var RS = [
     ['Micaela R.', 'Salta', 'Zapatillas Nike', 'Llegaron rapidísimo y son idénticas a las fotos. El talle me quedó perfecto, ya estoy mirando otro par.', 5],
     ['Lucas G.', 'San Salvador de Jujuy', 'Zapatillas Vans', 'Excelente atención por WhatsApp, me ayudaron a elegir el talle. Súper recomendable.', 5],
-    ['Camila F.', 'Tucumán', 'Zapatillas New Balance', 'Muy cómodas y la calidad es increíble. Pagué por transferencia con el 10% OFF y el envío fue gratis.', 5],
+    ['Camila F.', 'Tucumán', 'Zapatillas New Balance', 'Muy cómodas y la calidad es increíble. Pagué por transferencia con el ' + window.SB_DESC + '% OFF y el envío fue gratis.', 5],
     ['Agustín P.', 'Palpalá', 'Zapatillas Jordan', 'Las busqué por todos lados y acá las encontré. Llegaron impecables y bien empaquetadas.', 5],
     ['Florencia S.', 'Córdoba', 'Zapatillas Adidas', 'Todo muy fácil, desde la compra hasta que me llegó. Se nota que cuidan cada detalle.', 5],
     ['Mateo L.', 'Orán', 'Zapatillas Nike', 'Compré en 3 cuotas sin interés y llegaron en pocos días. Muy conforme con la compra.', 5],
@@ -1230,7 +1238,7 @@
     ['¿Hacen envíos a todo el país?', 'Sí, enviamos a todo el país. El envío es gratis en compras a partir de $90.000. Una vez confirmada tu compra te avisamos con el seguimiento de tu pedido.'],
     ['¿Cómo puedo pagar?', 'Podés pagar con tarjeta de crédito, débito o transferencia bancaria.'],
     ['¿Tienen cuotas sin interés?', 'Sí, tenés 3 cuotas sin interés en tus compras.'],
-    ['¿Hay descuento por transferencia?', 'Sí, pagando por transferencia tenés 10% OFF sobre el precio de lista.'],
+    ['¿Hay descuento por transferencia?', 'Sí, pagando por transferencia tenés ' + window.SB_DESC + '% OFF sobre el precio de lista.'],
     ['¿Cómo sé qué talle elegir?', 'Si tenés dudas con el talle, escribinos por WhatsApp y te asesoramos para que elijas el que mejor te quede.'],
     ['¿Puedo cambiar mis zapatillas si no me quedan?', 'Escribinos y coordinamos el cambio con vos. Queremos que estés conforme con tu compra.'],
     ['¿Venden por mayor?', 'Sí, también vendemos por mayor. Si querés empezar a vender, escribinos por WhatsApp y te pasamos precios y catálogo.'],
@@ -1487,7 +1495,7 @@
   window.__sbCards = true;
 
   /* ---------- Ajustes (editables) ---------- */
-  var DESC_TRANSF = 0.10;   /* 10% OFF por transferencia */
+  var DESC_TRANSF = window.SB_DESC / 100;   /* se toma de SB_DESC (arriba de todo) */
   var CUOTAS = 3;           /* cuotas sin interés */
   var LOGOS_BASE = 'https://d26lpennugtm8s.cloudfront.net/assets/common/img/logos/payment/new_logos_payment/';
   var LOGOS = ['visa', 'mastercard', 'amex', 'ar/tarjeta-naranja', 'ar/cabal', 'mercadopago']; /* borrá los que no uses */
@@ -1631,7 +1639,7 @@
 
 /* ====== PÁGINA DE PRODUCTO · Simone Shoes ======
    Solo en páginas de producto (/productos/...). Agrega:
-   - Precio grande + tarjeta "Mejor precio" por transferencia (10% OFF)
+   - Precio grande + tarjeta "Mejor precio" por transferencia
    - 3 cuotas sin interés
    - Barra de envío gratis, estrellas y reseñas en carrusel infinito
    - Medios de pago, confianza, ayuda por WhatsApp y preguntas
@@ -1644,7 +1652,7 @@
 
   /* ---------- Configuración (editable) ---------- */
   var CFG = {
-    transf: 10,                                   /* % de descuento por transferencia */
+    transf: window.SB_DESC,                       /* % de descuento por transferencia (se toma de SB_DESC, arriba de todo) */
     cuotas: 3,                                    /* cuotas sin interés */
     puntaje: '4,9',                               /* puntaje que se muestra */
     envio: 'Envío gratis a partir de $90.000'     /* texto de la barra de envío */
@@ -1655,7 +1663,7 @@
   var RS = [
     ['Micaela R.', 'Salta', 'Zapatillas Nike', 'Llegaron rapidísimo y son idénticas a las fotos. El talle me quedó perfecto, ya estoy mirando otro par.', 5],
     ['Lucas G.', 'San Salvador de Jujuy', 'Zapatillas Vans', 'Excelente atención por WhatsApp, me ayudaron a elegir el talle. Súper recomendable.', 5],
-    ['Camila F.', 'Tucumán', 'Zapatillas New Balance', 'Muy cómodas y la calidad es increíble. Pagué por transferencia con el 10% OFF y el envío fue gratis.', 5],
+    ['Camila F.', 'Tucumán', 'Zapatillas New Balance', 'Muy cómodas y la calidad es increíble. Pagué por transferencia con el ' + window.SB_DESC + '% OFF y el envío fue gratis.', 5],
     ['Agustín P.', 'Palpalá', 'Zapatillas Jordan', 'Las busqué por todos lados y acá las encontré. Llegaron impecables y bien empaquetadas.', 5],
     ['Florencia S.', 'Córdoba', 'Zapatillas Adidas', 'Todo muy fácil, desde la compra hasta que me llegó. Se nota que cuidan cada detalle.', 5],
     ['Mateo L.', 'Orán', 'Zapatillas Nike', 'Compré en 3 cuotas sin interés y llegaron en pocos días. Muy conforme con la compra.', 5],
@@ -2088,7 +2096,7 @@
   };
   /* ---------- Mensajes (editables) ---------- */
   var MSGS = [
-    [I.tag,   '<b>10% OFF</b> por transferencia'],
+    [I.tag,   '<b>' + window.SB_DESC + '% OFF</b> por transferencia'],
     [I.truck, 'Envío gratis <b>a partir de $90.000</b>'],
     [I.card,  '<b>3 cuotas</b> sin interés']
   ];
@@ -2149,7 +2157,7 @@
   if (window.__sbCart) return;
   window.__sbCart = true;
 
-  var CFG = { gratis: 90000, transf: 10, cuotas: 3, minutos: 15 };
+  var CFG = { gratis: 90000, transf: window.SB_DESC, cuotas: 3, minutos: 15 };
   var KEY = 'sbCartExp';
   var LOGO = 'https://pub-206117a07bdc4f2995a7200b0bd57f09.r2.dev/Logo%20de%20Simone%20Shoes%20con%20letras%20curvadas.png';
   var LOGOS_BASE = 'https://d26lpennugtm8s.cloudfront.net/assets/common/img/logos/payment/new_logos_payment/';
@@ -2159,7 +2167,7 @@
   var RSC = [
     ['Micaela R.', 'Llegaron rapidísimo y son idénticas a las fotos. El talle me quedó perfecto.'],
     ['Lucas G.', 'Excelente atención por WhatsApp, me ayudaron a elegir el talle.'],
-    ['Camila F.', 'Muy cómodas y la calidad es increíble. Pagué por transferencia con el 10% OFF.'],
+    ['Camila F.', 'Muy cómodas y la calidad es increíble. Pagué por transferencia con el ' + window.SB_DESC + '% OFF.'],
     ['Agustín P.', 'Llegaron impecables y bien empaquetadas. Súper recomendable.'],
     ['Florencia S.', 'Todo muy fácil, desde la compra hasta que me llegó.'],
     ['Mateo L.', 'Compré en 3 cuotas sin interés y llegaron en pocos días.'],
@@ -2549,7 +2557,6 @@
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', init); else init();
 })();
 /* ====== GUÍA DE TALLES · Simone Shoes ======
-   PEGAR AL FINAL de tu código (después del bloque del CARRITO).
    Solo en páginas de producto. Hace dos cosas:
    1) Agranda y mejora los cuadritos de talle.
    2) Agrega debajo una tarjeta "Guía de talles" que abre una ventana con
@@ -2901,7 +2908,6 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 })();
 /* ====== AVISO DE TALLE · Simone Shoes ======
-   PEGAR AL FINAL de tu código (después del bloque de la GUÍA DE TALLES).
    Solo en páginas de producto. Va entre el botón "Comprar" y el cuadro de "Envío gratis".
    Al tocar "guía de talles" se abre la guía. Editá el texto en el bloque TEXTO. */
 (function () {
@@ -2966,7 +2972,7 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 })();
 /* ====== SELLO "PÁGINA DISEÑADA POR" · Joaquín Cruz (versión compacta) ======
-   PEGAR AL FINAL de tu código (reemplaza al sello anterior). Va al final del pie de página.
+   Va al final del pie de página.
    Al tocarlo abre tu Instagram en una pestaña nueva. Editá los datos en el bloque DATOS. */
 (function () {
   if (window.__sbCredito || document.getElementById('sbCredito')) return;
