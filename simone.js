@@ -3,7 +3,14 @@
    (anuncios, beneficios, tarjetas, producto, carrito, preguntas frecuentes y reseñas).
    IMPORTANTE: tiene que ser el mismo % que configuraste en Tienda Nube
    (Configuración > Medios de pago > Transferencia). */
-window.SB_DESC = 20;
+window.SB_DESC = 15;
+
+/* ====== ENVÍO GRATIS · UN SOLO LUGAR ======
+   Monto mínimo (en pesos) para envío gratis. Cambiá solo este número.
+   IMPORTANTE: tiene que coincidir con lo configurado en Tienda Nube
+   (Configuración > Envíos > Envío gratis). */
+window.SB_ENVIO = 100000;
+window.SB_ENVIO_TXT = '$' + String(window.SB_ENVIO).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 
 
 /* ====== BANNER SIMONE SHOES · Tienda Nube ======
@@ -272,7 +279,7 @@ window.SB_DESC = 20;
 
   /* ---------- Beneficios (editables) ---------- */
   var ITEMS = [
-    { icon: 'truck',  t: 'Envío gratis desde $90.000',  s: 'Llevamos tu pedido hasta tu casa' },
+    { icon: 'truck',  t: 'Envío gratis desde ' + window.SB_ENVIO_TXT,  s: 'Llevamos tu pedido hasta tu casa' },
     { icon: 'card',   t: '3 cuotas sin interés',        s: 'Pagá en cuotas, sin recargo' },
     { icon: 'tag',    t: window.SB_DESC + '% OFF transferencia', s: 'Pagando por transferencia bancaria', hot: true },
     { icon: 'chat',   t: 'Atención personalizada',      s: 'Te asesoramos antes y después' },
@@ -626,7 +633,7 @@ window.SB_DESC = 20;
   /* ---------- Datos (editables) ---------- */
   var IG = { user: '@simoneshoesss', url: 'https://www.instagram.com/simoneshoesss/', seguidores: 2740 };
   var TT = { user: '@simoneshoesss', url: 'https://www.tiktok.com/@simoneshoesss',    seguidores: 8870 };
-  var CINTA = ['@simoneshoesss', 'Seguinos', 'Nuevos ingresos', 'Envío gratis desde $90.000', 'Simone Shoes'];
+  var CINTA = ['@simoneshoesss', 'Seguinos', 'Nuevos ingresos', 'Envío gratis desde ' + window.SB_ENVIO_TXT, 'Simone Shoes'];
 
   var reducido = window.matchMedia('(prefers-reduced-motion:reduce)').matches;
 
@@ -1235,7 +1242,7 @@ window.SB_DESC = 20;
 
   var MENSAJE = 'Hola! Tengo una consulta sobre Simone Shoes.';
   var FQ = [
-    ['¿Hacen envíos a todo el país?', 'Sí, enviamos a todo el país. El envío es gratis en compras a partir de $90.000. Una vez confirmada tu compra te avisamos con el seguimiento de tu pedido.'],
+    ['¿Hacen envíos a todo el país?', 'Sí, enviamos a todo el país. El envío es gratis en compras a partir de ' + window.SB_ENVIO_TXT + '. Una vez confirmada tu compra te avisamos con el seguimiento de tu pedido.'],
     ['¿Cómo puedo pagar?', 'Podés pagar con tarjeta de crédito, débito o transferencia bancaria.'],
     ['¿Tienen cuotas sin interés?', 'Sí, tenés 3 cuotas sin interés en tus compras.'],
     ['¿Hay descuento por transferencia?', 'Sí, pagando por transferencia tenés ' + window.SB_DESC + '% OFF sobre el precio de lista.'],
@@ -1655,7 +1662,7 @@ window.SB_DESC = 20;
     transf: window.SB_DESC,                       /* % de descuento por transferencia (se toma de SB_DESC, arriba de todo) */
     cuotas: 3,                                    /* cuotas sin interés */
     puntaje: '4,9',                               /* puntaje que se muestra */
-    envio: 'Envío gratis a partir de $90.000'     /* texto de la barra de envío */
+    envio: 'Envío gratis a partir de ' + window.SB_ENVIO_TXT     /* texto de la barra de envío */
   };
   var MENSAJE = 'Hola! Quiero consultar por: ';
 
@@ -1904,7 +1911,7 @@ window.SB_DESC = 20;
       '<div class="spp-trust">' +
         '<div class="spp-tc">' + ICO.back + '<strong>Cambios</strong><span>Coordinamos el cambio con vos</span></div>' +
         '<div class="spp-tc">' + ICO.chat + '<strong>Atención personalizada</strong><span>Te respondemos por WhatsApp</span></div>' +
-        '<div class="spp-tc">' + ICO.truck + '<strong>Envío gratis</strong><span>A partir de $90.000</span></div>' +
+        '<div class="spp-tc">' + ICO.truck + '<strong>Envío gratis</strong><span>A partir de ' + window.SB_ENVIO_TXT + '</span></div>' +
       '</div>' +
       '<p class="spp-help">¿Dudas con el talle o el producto? <a href="' + WA + '" data-sbwa="' + WAMSG.replace(/"/g, '&quot;') + '" target="_blank" rel="noopener">Escribinos por WhatsApp</a></p>' +
       '<div class="spp-faq">' +
@@ -2097,7 +2104,7 @@ window.SB_DESC = 20;
   /* ---------- Mensajes (editables) ---------- */
   var MSGS = [
     [I.tag,   '<b>' + window.SB_DESC + '% OFF</b> por transferencia'],
-    [I.truck, 'Envío gratis <b>a partir de $90.000</b>'],
+    [I.truck, 'Envío gratis <b>a partir de ' + window.SB_ENVIO_TXT + '</b>'],
     [I.card,  '<b>3 cuotas</b> sin interés']
   ];
 
@@ -2157,7 +2164,7 @@ window.SB_DESC = 20;
   if (window.__sbCart) return;
   window.__sbCart = true;
 
-  var CFG = { gratis: 90000, transf: window.SB_DESC, cuotas: 3, minutos: 15 };
+  var CFG = { gratis: window.SB_ENVIO, transf: window.SB_DESC, cuotas: 3, minutos: 15 };
   var KEY = 'sbCartExp';
   var LOGO = 'https://pub-206117a07bdc4f2995a7200b0bd57f09.r2.dev/Logo%20de%20Simone%20Shoes%20con%20letras%20curvadas.png';
   var LOGOS_BASE = 'https://d26lpennugtm8s.cloudfront.net/assets/common/img/logos/payment/new_logos_payment/';
