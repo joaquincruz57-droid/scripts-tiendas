@@ -232,3 +232,96 @@ if(D.readyState==="loading")D.addEventListener("DOMContentLoaded",go);else go();
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
 })();
+/* ====== COMPULSIVAS: banner lámpara + categorías acordeón ======
+   Pegar DEBAJO de todo el código actual de la tienda */
+(function(){
+if(window.__cmpLamp)return;window.__cmpLamp=1;
+function boot(){
+var D=document,W=window,B=D.getElementById("cBanner"),G=D.getElementById("cCatG");
+if(!B||!G)return;
+var path=location.pathname.replace(/\/+$/,"");
+if(!(path===""||/^\/[a-z]{2}(-[a-z]{2})?$/i.test(path)))return;
+var rm=W.matchMedia("(prefers-reduced-motion:reduce)").matches;
+var U="https://compulsivas21.mitiendanube.com/",I="https://pub-206117a07bdc4f2995a7200b0bd57f09.r2.dev/";
+
+var f=D.createElement("link");f.rel="stylesheet";
+f.href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@1,6..96,800&display=swap";
+D.head.appendChild(f);
+
+var s=D.createElement("style");s.textContent=[
+".cbn.clp{min-height:640px;background:radial-gradient(ellipse at 50% 30%,#5a1d3a,#2a0f1c 55%,#14070e)}",
+".cbn.clp:after{display:none}",
+".clp .lamp{position:absolute;left:50%;top:0;width:0;z-index:1;transform-origin:0 0;animation:clpSw 6s ease-in-out infinite}",
+".clp .cord{position:absolute;left:-1px;top:0;width:2px;background:#f7b6cf;opacity:.6}",
+".clp .shade{position:absolute;left:-65px;width:130px;height:66px;border-radius:70px 70px 8px 8px;background:linear-gradient(110deg,#fbd3e1,#e0709c 60%,#9c3563)}",
+".clp .shade:after{content:'';position:absolute;left:10px;right:10px;bottom:-8px;height:16px;border-radius:50%;background:#fff6e9;box-shadow:0 0 30px 12px rgba(255,225,235,.65)}",
+".clp .beam{position:absolute;left:-310px;width:620px;clip-path:polygon(41% 0,59% 0,100% 100%,0 100%);background:linear-gradient(rgba(255,222,234,.45),rgba(247,182,207,.04))}",
+"@keyframes clpSw{0%,100%{transform:rotate(1.6deg)}50%{transform:rotate(-1.6deg)}}",
+".clp .body{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;padding:0 5% 5svh}",
+".clp .logo{font:italic 800 clamp(3rem,10vw,7.5rem)/1 'Bodoni Moda',Georgia,serif;color:#fdeaf1;text-shadow:0 0 34px rgba(247,182,207,.55)}",
+".clp .words{margin:2svh 0 3svh;display:flex;flex-direction:column;gap:.4svh}",
+".clp .words a{font-weight:800;font-size:clamp(1.9rem,min(7vw,7svh),4.6rem);line-height:1.05;text-transform:uppercase;text-decoration:none;color:rgba(247,182,207,.13)!important;transition:color .5s,text-shadow .5s,letter-spacing .6s}",
+".clp .words a.on,.clp .words a:focus-visible{color:#fff!important;text-shadow:0 0 22px rgba(247,182,207,.9);letter-spacing:.06em}",
+".clp .btns{display:flex;flex-wrap:wrap;justify-content:center;gap:.7rem;width:100%}",
+"@media(max-width:767px){.clp .shade{left:-50px;width:100px;height:52px}.clp .beam{left:-200px;width:400px}}",
+
+".cag{display:flex;gap:10px;height:460px;perspective:1400px;margin-top:.3rem}",
+".cag a{position:relative;flex:1 1 0;min-width:0;min-height:0;overflow:hidden;border-radius:16px;background:#2a0f1c;transition:flex-grow .6s cubic-bezier(.215,.61,.355,1),transform .6s cubic-bezier(.215,.61,.355,1)}",
+".cag a:focus-visible{outline:3px solid #e0709c;outline-offset:2px}",
+".cag img{position:absolute;top:0;left:50%;width:var(--w,320px);max-width:none!important;height:100%;object-fit:cover;object-position:center 20%;transform:translateX(calc(-50% + var(--x,0px)));filter:grayscale(1);transition:transform .6s,filter .6s}",
+".cag a:after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 45%,rgba(42,15,28,.85)),rgba(42,15,28,.35);transition:background .6s}",
+".cag a.on:after{background:linear-gradient(transparent 45%,rgba(42,15,28,.85))}",
+".cag a.on img{filter:none}",
+".cag span{position:absolute;z-index:1;left:20px;right:20px;bottom:20px;border-left:3px solid #f7b6cf;padding-left:12px;color:#fff;font-weight:700;font-size:clamp(.95rem,1.4vw,1.4rem);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transform:translateX(-14px);transition:opacity .4s,transform .6s}",
+".cag a.on span{opacity:1;transform:none}",
+"@media(max-width:520px){.cag{flex-direction:column;height:680px;gap:7px;perspective:none;padding:0 5%}.cag a{transform:none!important}.cag img{left:0;width:100%;transform:none}}",
+"@media(prefers-reduced-motion:reduce){.clp .lamp{animation:none}.cag a,.cag img,.cag span{transition:none}}"
+].join("");
+D.head.appendChild(s);
+
+/* --- Banner --- */
+var v=B.querySelector("video");if(v){v.pause();v.removeAttribute("src");v.load()}
+B.classList.add("clp");
+B.innerHTML='<div class="lamp" aria-hidden="true"><i class="cord"></i><i class="beam"></i><i class="shade"></i></div><div class="body"><h2 class="logo">Compulsivas</h2><div class="words">'+
+[["Remeras","remeras-eziyr"],["Pantalones","pantalones-1gmhk"],["Blazers","blazers-1lfi1"]].map(function(c){return'<a href="'+U+c[1]+'">'+c[0]+'</a>'}).join("")+
+'</div><div class="btns"><a class="cbn-btn" href="/productos/">Ver productos</a><a class="cbn-ig" href="https://www.instagram.com/compulsivas.indumentaria04/" target="_blank" rel="noopener">Seguinos en Instagram</a></div></div>';
+var q=function(x){return B.querySelector(x)},cord=q(".cord"),sh=q(".shade"),bm=q(".beam"),ws=B.querySelectorAll(".words a"),tick=0;
+function light(){
+tick=0;
+var h=B.offsetHeight,top=B.getBoundingClientRect().top,
+p=rm?1:Math.min(1,Math.max(0,(W.scrollY||0)/(h*.3))),
+y=Math.min(h*.2,170)+p*40,
+mid=[].map.call(ws,function(a){var r=a.getBoundingClientRect();return r.top-top+r.height/2}),
+from=mid[0]+10,end=from+p*(mid[2]+60-from);
+cord.style.height=y+"px";sh.style.top=y+"px";
+bm.style.top=(y+62)+"px";bm.style.height=Math.max(0,end-y-62)+"px";
+[].forEach.call(ws,function(a,i){a.classList.toggle("on",end>=mid[i])})}
+function ask(){if(!tick)tick=requestAnimationFrame(light)}
+W.addEventListener("scroll",ask,{passive:true});W.addEventListener("resize",ask);W.addEventListener("load",ask);
+setTimeout(ask,500);ask();
+
+/* --- Categorías en acordeón (mismo orden de siempre) --- */
+var C=[["Básicos Esenciales","basicos-esenciales-1pj2s","Basicos%20Esenciales"],["Remeras","remeras-eziyr","Remeras"],["Pantalones","pantalones-1gmhk","Pantalones"],["Camisas","camisas-1temr","Camisas"],["Blusas","blusas-vmqw1","Blusas"],["Chalecos","chalecos-13rhb","Chalecos"],["Blazers","blazers-1lfi1","Blazers"]],active=2;
+G.className="cag";
+G.innerHTML=C.map(function(c){return'<a href="'+U+c[1]+'" aria-label="'+c[0]+'"><img src="'+I+c[2]+'.png" alt="" loading="lazy"><span>'+c[0]+'</span></a>'}).join("");
+var P=[].slice.call(G.children);
+function set(n){
+active=n;var size=Math.max(140,(G.clientWidth-60)*.52*1.22);
+G.style.setProperty("--w",size+"px");
+P.forEach(function(a,i){
+var on=i===n;a.classList.toggle("on",on);
+a.style.flexGrow=on?6.5:1;
+a.style.transform=on||rm?"none":"rotateY("+(i<n?8:-8)+"deg)";
+a.style.setProperty("--x",(on?0:Math.max(-1.5,Math.min(1.5,n-i))*.5*size*.06)+"px")})}
+P.forEach(function(a,i){
+var was=false;
+a.addEventListener("pointerenter",function(e){if(e.pointerType==="mouse")set(i)});
+a.addEventListener("pointerdown",function(){was=active===i});
+a.addEventListener("focus",function(){set(i)});
+/* en celular: primer toque abre, segundo entra */
+a.addEventListener("click",function(e){if(e.detail&&!was){e.preventDefault();set(i)}was=true})});
+W.addEventListener("resize",function(){set(active)});
+set(active);
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
+})();
