@@ -249,22 +249,35 @@ f.href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@1,6.
 D.head.appendChild(f);
 
 var s=D.createElement("style");s.textContent=[
-".cbn.clp{min-height:640px;background:radial-gradient(ellipse at 50% 30%,#5a1d3a,#2a0f1c 55%,#14070e)}",
+".cbn.clp{min-height:640px;background:#fff;color:#111}",
 ".cbn.clp:after{display:none}",
 ".clp .lamp{position:absolute;left:50%;top:0;width:0;z-index:1;transform-origin:0 0;animation:clpSw 6s ease-in-out infinite}",
-".clp .cord{position:absolute;left:-1px;top:0;width:2px;background:#f7b6cf;opacity:.6}",
-".clp .shade{position:absolute;left:-65px;width:130px;height:66px;border-radius:70px 70px 8px 8px;background:linear-gradient(110deg,#fbd3e1,#e0709c 60%,#9c3563)}",
-".clp .shade:after{content:'';position:absolute;left:10px;right:10px;bottom:-8px;height:16px;border-radius:50%;background:#fff6e9;box-shadow:0 0 30px 12px rgba(255,225,235,.65)}",
-".clp .beam{position:absolute;left:-310px;width:620px;clip-path:polygon(41% 0,59% 0,100% 100%,0 100%);background:linear-gradient(rgba(255,222,234,.45),rgba(247,182,207,.04))}",
+".clp .cord{position:absolute;left:-1px;top:0;width:2px;background:#111}",
+".clp .shade{position:absolute;left:-65px;width:130px;height:66px;border-radius:70px 70px 8px 8px;background:linear-gradient(110deg,#fdeaf1,#f7b6cf 55%,#e0709c)}",
+".clp .shade:after{content:'';position:absolute;left:10px;right:10px;bottom:-8px;height:16px;border-radius:50%;background:#fff;box-shadow:0 4px 30px 12px rgba(247,182,207,.75)}",
+".clp .beam{position:absolute;left:-310px;width:620px;clip-path:polygon(41% 0,59% 0,100% 100%,0 100%);background:linear-gradient(rgba(247,182,207,.55),rgba(247,182,207,.06))}",
 "@keyframes clpSw{0%,100%{transform:rotate(1.6deg)}50%{transform:rotate(-1.6deg)}}",
 ".clp .body{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;padding:0 5% 5svh}",
-".clp .logo{font:italic 800 clamp(3rem,10vw,7.5rem)/1 'Bodoni Moda',Georgia,serif;color:#fdeaf1;text-shadow:0 0 34px rgba(247,182,207,.55)}",
+".clp .logo{font:italic 800 clamp(3rem,10vw,7.5rem)/1 'Bodoni Moda',Georgia,serif;color:#111;text-shadow:3px 3px 0 #f7b6cf}",
 ".clp .words{margin:2svh 0 3svh;display:flex;flex-direction:column;gap:.4svh}",
-".clp .words a{font-weight:800;font-size:clamp(1.9rem,min(7vw,7svh),4.6rem);line-height:1.05;text-transform:uppercase;text-decoration:none;color:rgba(247,182,207,.13)!important;transition:color .5s,text-shadow .5s,letter-spacing .6s}",
-".clp .words a.on,.clp .words a:focus-visible{color:#fff!important;text-shadow:0 0 22px rgba(247,182,207,.9);letter-spacing:.06em}",
+".clp .words a{font-weight:800;font-size:clamp(1.9rem,min(7vw,7svh),4.6rem);line-height:1.05;text-transform:uppercase;text-decoration:none;color:rgba(17,17,17,.1)!important;transition:color .5s,text-shadow .5s,letter-spacing .6s}",
+".clp .words a.on,.clp .words a:focus-visible{color:#111!important;text-shadow:0 0 18px #f7b6cf;letter-spacing:.06em}",
 ".clp .btns{display:flex;flex-wrap:wrap;justify-content:center;gap:.7rem;width:100%}",
 "@media(max-width:767px){.clp .shade{left:-50px;width:100px;height:52px}.clp .beam{left:-200px;width:400px}}",
 
+".clp .btns .cbn-ig{color:#111!important;border:1.5px solid #111;background:#fff}",
+".clp .btns .cbn-ig:hover{background:#111;color:#fff!important}",
+".clp .ropa{position:absolute;z-index:1;width:clamp(58px,11vw,170px);aspect-ratio:1;padding:clamp(8px,1.5vw,22px);border-radius:50%;background:#fdeaf1;box-shadow:0 18px 36px rgba(194,68,124,.18);animation:clpFl 6s ease-in-out infinite;pointer-events:none}",
+".clp .ropa svg{width:100%;height:100%;fill:#f7b6cf;stroke:#111;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}",
+".clp .r1{left:7%;top:24%}.clp .r2{right:8%;top:30%;animation-delay:-2s}.clp .r3{left:13%;top:60%;animation-delay:-4s}.clp .r4{right:12%;top:65%;animation-delay:-1s}",
+"@keyframes clpFl{0%,100%{transform:translateY(0) rotate(-7deg)}50%{transform:translateY(-18px) rotate(7deg)}}",
+"@media(max-width:767px){.clp .r1{left:3%;top:21%}.clp .r2{right:3%;top:25%}.clp .r3{left:2%;top:39%}.clp .r4{right:2%;top:43%}}",
+"@media(prefers-reduced-motion:reduce){.clp .ropa{animation:none}}",
+"html.cbn-top body .cbn-hd a,html.cbn-top body .cbn-hd .nav-list-link,html.cbn-top body .cbn-hd .btn-link{color:#111!important}",
+"html.cbn-top body .cbn-hd svg{filter:none}",
+"html.cbn-top body .cbn-hd input,html.cbn-top body .cbn-hd [class*=search]{color:#111!important;border-color:#111!important}",
+"html.cbn-top body .cbn-hd input::placeholder{color:#555!important}",
+"html.cbn-top body .cbn-hd [class*=announcement] a,html.cbn-top body .cbn-hd [class*=advertising] a{color:inherit!important}",
 ".cag{display:flex;gap:10px;height:460px;perspective:1400px;margin-top:.3rem}",
 ".cag a{position:relative;flex:1 1 0;min-width:0;min-height:0;overflow:hidden;border-radius:16px;background:#2a0f1c;transition:flex-grow .6s cubic-bezier(.215,.61,.355,1),transform .6s cubic-bezier(.215,.61,.355,1)}",
 ".cag a:focus-visible{outline:3px solid #e0709c;outline-offset:2px}",
@@ -282,7 +295,13 @@ D.head.appendChild(s);
 /* --- Banner --- */
 var v=B.querySelector("video");if(v){v.pause();v.removeAttribute("src");v.load()}
 B.classList.add("clp");
-B.innerHTML='<div class="lamp" aria-hidden="true"><i class="cord"></i><i class="beam"></i><i class="shade"></i></div><div class="body"><h2 class="logo">Compulsivas</h2><div class="words">'+
+var ROPA=[
+"M22 8L8 16l-4 14 11 4 3-6v28h28V28l3 6 11-4-4-14-14-8c-2 8-18 8-20 0z",
+"M18 6h28l6 52H38l-6-34-6 34H12zM18 14h28",
+"M22 6L9 14 5 56h12l2-26v28h26V30l2 26h12l-4-42-13-8-10 22zM22 6l10 8 10-8M32 36v1M32 46v1",
+"M32 22v-5c7-2 6-11 0-11-3 0-5 2-5 5M32 22L6 42c-3 3-1 6 2 6h48c3 0 5-3 2-6z"
+].map(function(d,i){return'<div class="ropa r'+(i+1)+'" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="'+d+'"/></svg></div>'}).join("");
+B.innerHTML=ROPA+'<div class="lamp" aria-hidden="true"><i class="cord"></i><i class="beam"></i><i class="shade"></i></div><div class="body"><h2 class="logo">Compulsivas</h2><div class="words">'+
 [["Remeras","remeras-eziyr"],["Pantalones","pantalones-1gmhk"],["Blazers","blazers-1lfi1"]].map(function(c){return'<a href="'+U+c[1]+'">'+c[0]+'</a>'}).join("")+
 '</div><div class="btns"><a class="cbn-btn" href="/productos/">Ver productos</a><a class="cbn-ig" href="https://www.instagram.com/compulsivas.indumentaria04/" target="_blank" rel="noopener">Seguinos en Instagram</a></div></div>';
 var q=function(x){return B.querySelector(x)},cord=q(".cord"),sh=q(".shade"),bm=q(".beam"),ws=B.querySelectorAll(".words a"),tick=0;
