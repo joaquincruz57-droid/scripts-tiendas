@@ -3069,3 +3069,42 @@ window.SB_ENVIO_TXT = '$' + String(window.SB_ENVIO).replace(/\B(?=(\d{3})+(?!\d)
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 })();
+
+/* ====== CAMBIOS: SOLO POR FALLA DE FABRICACIÓN ====== */
+(function () {
+  var PREGUNTA = '¿Puedo cambiar mis zapatillas?';
+  var RESPUESTA = 'Solo realizamos cambios por fallas de fabricación. No se hacen cambios por otros motivos.';
+
+  function poner(el, texto) {
+    if (el && el.textContent !== texto) el.textContent = texto;
+  }
+
+  function corregir() {
+    /* Preguntas frecuentes del inicio */
+    [].forEach.call(document.querySelectorAll('#sbFaq .sbf-it'), function (it) {
+      var s = it.querySelector('summary');
+      if (s && /Puedo cambiar/.test(s.textContent)) {
+        poner(s.firstChild, PREGUNTA);
+        poner(it.querySelector('.sbf-a'), RESPUESTA);
+      }
+    });
+    /* Cuadrito "Cambios" del producto */
+    [].forEach.call(document.querySelectorAll('.spp-tc'), function (c) {
+      var t = c.querySelector('strong');
+      if (t && t.textContent === 'Cambios') poner(c.querySelector('span'), 'Solo por fallas de fabricación');
+    });
+    /* Pregunta desplegable del producto */
+    [].forEach.call(document.querySelectorAll('.spp-fi'), function (it) {
+      var q = it.querySelector('.spp-fq span');
+      if (q && /Puedo cambiar/.test(q.textContent)) {
+        poner(q, PREGUNTA);
+        poner(it.querySelector('.spp-fa p'), RESPUESTA);
+      }
+    });
+  }
+
+  var n = 0, t = setInterval(function () {
+    corregir();
+    if (++n > 80) clearInterval(t);
+  }, 250);
+})();
