@@ -249,7 +249,7 @@ f.href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@1,6.
 D.head.appendChild(f);
 
 var s=D.createElement("style");s.textContent=[
-".cbn.clp{min-height:640px;background:#fff;color:#111}",
+".cbn.clp{min-height:640px;background:#FDF7F3;color:#111}",
 ".cbn.clp:after{display:none}",
 ".clp .lamp{position:absolute;left:50%;top:0;width:0;z-index:1;transform-origin:0 0;animation:clpSw 6s ease-in-out infinite}",
 ".clp .cord{position:absolute;left:-1px;top:0;width:2px;background:#111}",
