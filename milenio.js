@@ -13,8 +13,8 @@ window.MS_DESC = 5;
 /* ====== DATOS DE LA TIENDA (editá acá) ====== */
 window.MS_DATOS = {
   maps: 'https://maps.app.goo.gl/TwyeK2yWiC8Gcq2b7',
-  direccion: 'Completá acá la dirección del local',   /* ej: 'Bv. 25 de Mayo 1234, San Francisco' */
-  horarios: ['Lunes a Viernes · 9:00 a 13:00 y 16:30 a 20:30', 'Sábados · 9:00 a 13:00'],
+  direccion: 'Necochea 6775, S3004 Santa Fe de la Vera Cruz, Santa Fe',
+  horarios: ['Lunes a Sábado · 10:00 a 12:30 y 16:00 a 20:00 hs', 'Domingo · Cerrado'],
   instagram: 'https://www.instagram.com/milenioshoes/',
   tiktok: 'https://www.tiktok.com/@_milenioshoessf_',
   whatsapp: ''   /* número con código de país, sin + ni espacios. Ej: '5493564123456'. Vacío = lo toma del botón verde de la tienda */
@@ -179,11 +179,14 @@ window.MS_DATOS = {
 /* Se oculta el slider original de la tienda */
 .js-home-main-slider,.js-home-slider,.js-main-slider,.section-slider-home,.section-banner-home,.js-home-banners,.home-slider,.main-slider,.section-home-slider,[data-store="home-slider"],[data-store="home-banner"]{display:none!important}
 
-/* Menú transparente sobre el video (solo arriba de todo) */
-body.mb-home.mb-top header,body.mb-home.mb-top .js-head-main,body.mb-home.mb-top .head-main,body.mb-home.mb-top .js-head-mobile{background:transparent!important;box-shadow:none!important;border-color:rgba(255,255,255,.3)!important}
-body.mb-home.mb-top header :is(a,span,button,li,p,div,i,label){color:#fff!important}
-body.mb-home.mb-top header img{filter:brightness(0) invert(1)}
-body.mb-home.mb-top header svg{filter:brightness(0) invert(1)}
+/* Menú transparente sobre el video (solo arriba de todo).
+   .mb-hz = todo lo que hay arriba del banner (logo, menú, etc.) */
+body.mb-home.mb-top .mb-hz,
+body.mb-home.mb-top .mb-hz *:not([class*="badge"]):not([class*="count"]):not([class*="amount"]):not([class*="dropdown"]):not([class*="submenu"]):not([class*="modal"]):not([class*="drawer"]){background-color:transparent!important;box-shadow:none!important;border-color:rgba(255,255,255,.28)!important}
+body.mb-home.mb-top .mb-hz :is(a,span,button,li,p,label,i,div,strong):not([class*="badge"]):not([class*="count"]):not([class*="amount"]):not([class*="dropdown"] *):not([class*="submenu"] *){color:#fff!important}
+body.mb-home.mb-top .mb-hz img:not([class*="dropdown"] *){filter:brightness(0) invert(1)}
+body.mb-home.mb-top .mb-hz svg:not([class*="dropdown"] *){filter:brightness(0) invert(1)}
+.mb-hz{transition:background-color .3s}
 
 .mb{position:relative;width:100%;height:min(100vh,920px);min-height:560px;overflow:hidden;background:#1a0f0d;color:#fff;isolation:isolate;font-family:"Poppins",-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
 .mb *{box-sizing:border-box;margin:0;padding:0}
@@ -263,21 +266,40 @@ body.mb-home.mb-top header svg{filter:brightness(0) invert(1)}
   document.addEventListener('visibilitychange', function () { if (!document.hidden && vid.paused) { var p = vid.play(); if (p && p.catch) p.catch(function () {}); } });
 
   /* ---------- Menú transparente + ubicación ---------- */
-  function header() { return document.querySelector('header.js-head-main, .js-head-main, header'); }
+  /* Toma todo lo que está arriba del banner (logo, menú, etc.) y lo deja flotando sobre el video */
+  function zona() {
+    var out = [], n = sec;
+    while (n && n !== document.body) {
+      var p = n.previousElementSibling;
+      while (p) {
+        var t = p.tagName;
+        if (p.id !== 'mAnn' && !/^(SCRIPT|STYLE|LINK|NOSCRIPT|TEMPLATE)$/.test(t)) {
+          var cs = getComputedStyle(p);
+          if (cs.display !== 'none' && (cs.position !== 'fixed' || /^(HEADER|NAV)$/.test(t) || p.querySelector('header,nav'))) out.push(p);
+        }
+        p = p.previousElementSibling;
+      }
+      n = n.parentElement;
+    }
+    return out;
+  }
   function ajustar() {
-    var h = header();
-    if (!h) return;
-    var cs = getComputedStyle(h);
-    if (cs.position === 'static') { h.style.position = 'relative'; }
-    h.style.zIndex = '60';
-    var fija = cs.position === 'fixed' || cs.position === 'sticky';
-    sec.style.marginTop = fija ? '0' : (-h.offsetHeight) + 'px';
+    zona().forEach(function (el) {
+      el.classList.add('mb-hz');
+      if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
+      el.style.zIndex = '60';
+    });
+    sec.style.marginTop = '0px';
+    var ann = document.getElementById('mAnn');
+    var base = ann ? ann.getBoundingClientRect().bottom + window.pageYOffset : 0;
+    var top = sec.getBoundingClientRect().top + window.pageYOffset;
+    var pull = Math.max(0, Math.round(top - base));
+    sec.style.marginTop = (-pull) + 'px';
   }
   function ubicar() {
     var cont = document.querySelector('.js-home-sections-container, #content, .js-content, main');
     if (!cont) return;
-    if (cont.firstElementChild !== sec && !sec.parentNode) cont.insertBefore(sec, cont.firstChild);
-    else if (sec.parentNode && sec.parentNode === cont && cont.firstElementChild !== sec) cont.insertBefore(sec, cont.firstChild);
+    if (cont.firstElementChild !== sec) cont.insertBefore(sec, cont.firstChild);
     ajustar();
   }
   function scrollEstado() {
@@ -286,7 +308,7 @@ body.mb-home.mb-top header svg{filter:brightness(0) invert(1)}
   function arrancar() {
     document.body.classList.add('mb-home', 'mb-top');
     ubicar();
-    var n = 0, t = setInterval(function () { ubicar(); if (++n > 25) clearInterval(t); }, 300);
+    var n = 0, t = setInterval(function () { ubicar(); if (++n > 40) clearInterval(t); }, 300);
     window.addEventListener('resize', ajustar);
     window.addEventListener('scroll', scrollEstado, { passive: true });
     window.addEventListener('load', ajustar);
@@ -494,7 +516,13 @@ body.mb-home.mb-top header svg{filter:brightness(0) invert(1)}
 .mso-who{display:flex;flex-direction:column;line-height:1.25;min-width:0}
 .mso-who strong{font-size:1.05rem;font-weight:700;word-break:break-all}
 .mso-who em{font-style:normal;font-size:.72rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;opacity:.7}
-.mso-big{margin-top:8px;font-family:"Anton","Bebas Neue",Impact,"Arial Narrow",sans-serif;font-weight:400;font-size:clamp(2.2rem,4.6vw,3.5rem);line-height:1;text-transform:uppercase;letter-spacing:.01em}
+.mso-num{margin-top:10px;font-family:"Anton","Bebas Neue",Impact,"Arial Narrow",sans-serif;font-weight:400;font-size:clamp(3.8rem,7vw,6.2rem);line-height:.95;letter-spacing:.01em;font-variant-numeric:tabular-nums}
+.mso-tt .mso-num{color:#f2a79d}
+.mso-lab{margin-top:-2px;font-size:.78rem;font-weight:700;letter-spacing:.24em;text-transform:uppercase}
+.mso-barw{height:6px;border-radius:6px;overflow:hidden;max-width:25rem;background:rgba(255,255,255,.25)}
+.mso-tt .mso-barw{background:rgba(255,255,255,.12)}
+.mso-fill{display:block;height:100%;width:0;border-radius:6px;background:#fff}
+.mso-tt .mso-fill{background:linear-gradient(90deg,#f2a79d,#C0392B)}
 .mso-txt{max-width:25rem;font-size:.97rem;line-height:1.55;opacity:.88}
 .mso-btn{position:relative;overflow:hidden;align-self:flex-start;margin-top:auto;display:inline-flex;align-items:center;gap:12px;padding:11px 11px 11px 24px;border-radius:999px;font-size:.72rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;line-height:1;transition:gap .25s,background .25s}
 .mso-btn::before{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);transition:left .7s}
@@ -524,6 +552,7 @@ body.mb-home.mb-top header svg{filter:brightness(0) invert(1)}
   .mso-ic{width:46px;height:46px}
   .mso-ic svg{width:23px;height:23px}
   .mso-who strong{font-size:.9rem}
+  .mso-num{font-size:3.8rem}
   .mso-ghost{width:130px;height:130px}
   .mso-txt{font-size:.88rem}
   .mso-btn{font-size:.66rem;padding-left:20px}
@@ -551,14 +580,14 @@ body.mb-home.mb-top header svg{filter:brightness(0) invert(1)}
       '<svg class="mso-sk mso-ghost" viewBox="0 0 24 24"><use href="#msoIg"/></svg>' +
       '<div class="mso-top"><span class="mso-ic"><svg class="mso-sk" viewBox="0 0 24 24"><use href="#msoIg"/></svg></span>' +
         '<span class="mso-who"><strong>' + IG.user + '</strong><em>Instagram</em></span></div>' +
-      '<div class="mso-big">Nuevos ingresos<br>todas las semanas</div>' +
+      '<div class="mso-num" data-meta="13100">+0</div><div class="mso-lab">seguidores en Instagram</div><div class="mso-barw"><span class="mso-fill"></span></div>' +
       '<p class="mso-txt">Mirá todos los modelos, lanzamientos y promos en nuestro Instagram.</p>' +
       '<span class="mso-btn">Seguinos en Instagram ' + FLECHA + '</span></a></article>' +
     '<article class="m-rv r" style="--d:.25s"><a class="mso-box mso-tt" href="' + TT.url + '" target="_blank" rel="noopener">' +
       '<svg class="mso-sk f mso-ghost" viewBox="0 0 24 24"><use href="#msoTt"/></svg>' +
       '<div class="mso-top"><span class="mso-ic"><svg class="mso-sk f" viewBox="0 0 24 24"><use href="#msoTt"/></svg></span>' +
         '<span class="mso-who"><strong>' + TT.user + '</strong><em>TikTok</em></span></div>' +
-      '<div class="mso-big">Videos, unboxings<br>y mucho más</div>' +
+      '<div class="mso-num" data-meta="919">+0</div><div class="mso-lab">seguidores en TikTok</div><div class="mso-barw"><span class="mso-fill"></span></div>' +
       '<p class="mso-txt">Todo lo nuevo de Milenio Shoes en formato video, directo desde el local.</p>' +
       '<span class="mso-btn">Seguinos en TikTok ' + FLECHA + '</span></a></article>' +
   '</div>' +
@@ -576,7 +605,30 @@ body.mb-home.mb-top header svg{filter:brightness(0) invert(1)}
   st.textContent = css;
   document.head.appendChild(st);
 
-  window.__mReveal(sec);
+  /* ---------- Contador que sube hasta el número final ---------- */
+  var reducido = window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+  function fmt(n) { return '+' + String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+  function contar(el) {
+    if (el.getAttribute('data-run')) return;
+    el.setAttribute('data-run', '1');
+    var meta = parseFloat(el.getAttribute('data-meta')) || 0;
+    var fill = el.closest('.mso-box').querySelector('.mso-fill');
+    if (reducido) { el.textContent = fmt(meta); fill.style.width = '100%'; return; }
+    var t0 = null, dur = 2800;
+    function paso(t) {
+      if (!t0) t0 = t;
+      var k = Math.min((t - t0) / dur, 1), e = 1 - Math.pow(1 - k, 3);
+      el.textContent = fmt(meta * e);
+      fill.style.width = (e * 100).toFixed(1) + '%';
+      if (k < 1) requestAnimationFrame(paso);
+      else { el.textContent = fmt(meta); fill.style.width = '100%'; }
+    }
+    requestAnimationFrame(paso);
+  }
+  window.__mReveal(sec, function (x) {
+    var n = x.querySelector('.mso-num');
+    if (n) setTimeout(function () { contar(n); }, 350);
+  });
 
   /* ---------- Ubicar debajo de los productos destacados ---------- */
   function ubicar() {
@@ -2198,6 +2250,159 @@ body.mb-home.mb-top header svg{filter:brightness(0) invert(1)}
     document.head.appendChild(st);
     ubicar();
     var n = 0, t = setInterval(function () { ubicar(); if (++n > 20) clearInterval(t); }, 400);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
+})();
+
+
+/* ====== BURBUJA DE COMPRAS RECIENTES · Milenio Shoes (todas las páginas) ======
+   Compras de EJEMPLO para que veas cómo queda. Cambialas por tus ventas reales en el bloque COMPRAS.
+   ag(minutos) significa "hace X minutos". También podés poner una fecha real:
+   fecha: "2026-12-10T15:30:00-03:00". Las compras de más de 30 días no se muestran. */
+(function () {
+  if (window.__mBubble) return;
+  window.__mBubble = true;
+
+  var TIENDA = 'Milenio Shoes', MAX_DIAS = 30, PRIMERA = 6000, VISIBLE = 6500, ESPERA_MIN = 9000, ESPERA_MAX = 15000;
+  var LOGO = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#C0392B"/><text x="50" y="69" font-size="60" font-family="Arial,sans-serif" font-weight="900" text-anchor="middle" fill="#fff">M</text></svg>');
+
+  try { if (sessionStorage.getItem('mbpOff') === '1') return; } catch (e) {}
+
+  function ag(m) { return new Date(Date.now() - m * 6e4).toISOString(); }
+  var COMPRAS = [
+    { nombre: 'Valentina', ciudad: 'Santa Fe',   producto: 'Zapatillas Nike',        precio: 129900, img: '', url: '', fecha: ag(8) },
+    { nombre: 'Lucas',     ciudad: 'Paraná',     producto: 'Zapatillas Adidas',      precio: 119900, img: '', url: '', fecha: ag(27) },
+    { nombre: 'Camila',    ciudad: 'Rosario',    producto: 'Zapatillas New Balance', precio: 139900, img: '', url: '', fecha: ag(55) },
+    { nombre: 'Agustín',   ciudad: 'Rafaela',    producto: 'Zapatillas Vans',        precio: 109900, img: '', url: '', fecha: ag(130) },
+    { nombre: 'Florencia', ciudad: 'Córdoba',    producto: 'Zapatillas Puma',        precio: 99900,  img: '', url: '', fecha: ag(260) },
+    { nombre: 'Mateo',     ciudad: 'Esperanza',  producto: 'Zapatillas Nike',        precio: 129900, img: '', url: '', fecha: ag(1500) }
+  ];
+
+  var ahora = Date.now();
+  var LS = COMPRAS.filter(function (c) {
+    if (!c.nombre || !c.ciudad || !c.producto || !c.fecha) return false;
+    var t = new Date(c.fecha).getTime();
+    return t && t <= ahora && ahora - t <= MAX_DIAS * 864e5;
+  });
+  if (!LS.length) return;
+
+  var css = `
+.mbp{position:fixed;left:16px;bottom:16px;z-index:90;width:max-content;max-width:min(400px,calc(100vw - 32px));background:#fff;border:1px solid #ecdcd8;border-radius:1.3rem;overflow:hidden;box-shadow:0 18px 44px rgba(22,17,15,.28),0 2px 8px rgba(0,0,0,.06);opacity:0;transform:translateY(28px) scale(.97);pointer-events:none;transition:opacity .5s,transform .5s cubic-bezier(.2,.9,.2,1),bottom .3s;font-family:"Poppins",-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+.mbp *{box-sizing:border-box;margin:0;padding:0}
+.mbp.on{opacity:1;transform:none;pointer-events:auto}
+.mbp-link{display:flex;align-items:center;gap:.9rem;padding:.8rem 2.6rem .95rem .8rem;color:#16110f!important;text-decoration:none!important}
+.mbp-img{flex:none;width:4.4rem;height:4.4rem;border-radius:1rem;overflow:hidden;background:#C0392B;display:grid;place-items:center}
+.mbp-img img{width:100%;height:100%;object-fit:cover;display:block}
+.mbp-body{display:flex;flex-direction:column;gap:.18rem;min-width:0}
+.mbp-who{font-size:.76rem;line-height:1.3;color:#6b5e5b;font-weight:500}
+.mbp-who b{font-weight:700;color:#16110f}
+.mbp-row{display:flex;align-items:baseline;justify-content:space-between;gap:1rem}
+.mbp-prod{font-size:.86rem;font-weight:700;line-height:1.15;letter-spacing:.02em;text-transform:uppercase;color:#16110f}
+.mbp-price{font-size:.9rem;font-weight:700;line-height:1.15;color:#C0392B;white-space:nowrap}
+.mbp-time{display:flex;align-items:center;gap:.45rem;margin-top:.15rem;font-size:.6rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#9a8c89}
+.mbp-time i{display:inline-block;width:.5rem;height:.5rem;border-radius:50%;background:#C0392B}
+.mbp-x{position:absolute;top:.55rem;right:.6rem;width:1.7rem;height:1.7rem;border:0;border-radius:50%;background:transparent;font-size:1.25rem;line-height:1;color:#9a8c89;cursor:pointer;display:grid;place-items:center;transition:background .2s,color .2s}
+.mbp-x:hover{background:#fbeae7;color:#16110f}
+.mbp-bar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:linear-gradient(90deg,#f2c4bd,#C0392B);transform-origin:left;transform:scaleX(0)}
+.mbp.on .mbp-bar{animation:mbpB var(--t,6.5s) linear forwards}
+.mbp:hover .mbp-bar{animation-play-state:paused}
+@keyframes mbpB{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+body.mpp-has-bar .mbp{bottom:100px}
+@media(max-width:600px){
+  .mbp{left:10px;bottom:10px;border-radius:1.1rem;max-width:calc(100vw - 86px)}
+  .mbp-link{gap:.7rem;padding:.6rem 2.2rem .75rem .6rem}
+  .mbp-img{width:3.4rem;height:3.4rem;border-radius:.8rem}
+  .mbp-who{font-size:.66rem}
+  .mbp-prod,.mbp-price{font-size:.72rem}
+  .mbp-row{gap:.6rem}
+  .mbp-time{font-size:.52rem;letter-spacing:.08em}
+  .mbp-x{top:.35rem;right:.4rem}
+}
+@media(prefers-reduced-motion:reduce){.mbp{transition:opacity .2s;transform:none}.mbp.on .mbp-bar{animation:none}}`;
+
+  function fm(n) { return '$' + Math.round(n).toLocaleString('es-AR'); }
+  function hace(f) {
+    var m = Math.max(1, Math.round((Date.now() - new Date(f).getTime()) / 6e4));
+    if (m < 60) return 'hace ' + m + ' min';
+    var h = Math.round(m / 60);
+    if (h < 24) return 'hace ' + h + (h === 1 ? ' hora' : ' horas');
+    var d = Math.round(h / 24);
+    return 'hace ' + d + (d === 1 ? ' día' : ' días');
+  }
+  /* Busca el producto en la página (por nombre) para tomar su foto y su link */
+  function buscar(nombre) {
+    var its = document.querySelectorAll('.js-item-product'), k = nombre.trim().toLowerCase();
+    for (var i = 0; i < its.length; i++) {
+      var e = its[i].querySelector('.item-name');
+      if (e && e.textContent.trim().toLowerCase() === k) {
+        var im = its[i].querySelector('img'), a = its[i].querySelector('a[href]'), src = '';
+        if (im) {
+          src = im.getAttribute('data-src') || '';
+          if (!src) { var ss = im.getAttribute('data-srcset') || im.getAttribute('srcset') || ''; if (ss) src = ss.split(',')[0].trim().split(' ')[0]; }
+          if (!src || src.indexOf('data:') === 0) src = im.currentSrc || im.src || '';
+        }
+        return { img: src, url: a ? a.getAttribute('href') : '' };
+      }
+    }
+    return { img: '', url: '' };
+  }
+
+  function iniciar() {
+    var st = document.createElement('style');
+    st.id = 'mbpStyles';
+    st.textContent = css;
+    document.head.appendChild(st);
+
+    var bx = document.createElement('div');
+    bx.className = 'mbp';
+    bx.setAttribute('role', 'status');
+    bx.setAttribute('aria-live', 'polite');
+    bx.innerHTML = '<a class="mbp-link" href="/productos/"><span class="mbp-img"></span><span class="mbp-body"><span class="mbp-who"></span>' +
+      '<span class="mbp-row"><span class="mbp-prod"></span><span class="mbp-price"></span></span>' +
+      '<span class="mbp-time"><i></i><span></span></span></span></a>' +
+      '<button class="mbp-x" type="button" aria-label="Cerrar">×</button><span class="mbp-bar"></span>';
+    var q = function (s) { return bx.querySelector(s); };
+    var lk = q('.mbp-link'), ib = q('.mbp-img'), wh = q('.mbp-who'), pd = q('.mbp-prod'), pc = q('.mbp-price'), tt = q('.mbp-time span');
+    var ix = Math.floor(Math.random() * LS.length), t = null, off = false;
+
+    function pintar(c) {
+      var f = buscar(c.producto), src = c.img || f.img;
+      ib.innerHTML = '';
+      var im = document.createElement('img');
+      if (src) { im.alt = c.producto; im.onerror = function () { im.onerror = null; im.src = LOGO; }; im.src = src; }
+      else { im.alt = TIENDA; im.src = LOGO; }
+      ib.appendChild(im);
+      wh.textContent = '';
+      wh.appendChild(document.createTextNode(c.nombre + ' de '));
+      var b = document.createElement('b'); b.textContent = c.ciudad; wh.appendChild(b);
+      wh.appendChild(document.createTextNode(' compró'));
+      pd.textContent = c.producto;
+      pc.textContent = fm(c.precio);
+      tt.textContent = hace(c.fecha) + ' · ' + TIENDA;
+      lk.href = c.url || f.url || '/productos/';
+    }
+    function mostrar() {
+      if (off) return;
+      if (document.hidden) { t = setTimeout(mostrar, 3e3); return; }
+      pintar(LS[ix]); ix = (ix + 1) % LS.length;
+      bx.style.setProperty('--t', (VISIBLE / 1e3) + 's');
+      bx.classList.remove('on'); void bx.offsetWidth; bx.classList.add('on');
+      t = setTimeout(function () {
+        bx.classList.remove('on');
+        t = setTimeout(mostrar, ESPERA_MIN + Math.random() * (ESPERA_MAX - ESPERA_MIN));
+      }, VISIBLE);
+    }
+    bx.addEventListener('mouseenter', function () { clearTimeout(t); });
+    bx.addEventListener('mouseleave', function () {
+      clearTimeout(t);
+      t = setTimeout(function () { bx.classList.remove('on'); t = setTimeout(mostrar, ESPERA_MIN); }, 2500);
+    });
+    q('.mbp-x').addEventListener('click', function () {
+      off = true; clearTimeout(t); bx.classList.remove('on');
+      try { sessionStorage.setItem('mbpOff', '1'); } catch (e) {}
+    });
+    document.body.appendChild(bx);
+    t = setTimeout(mostrar, PRIMERA);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 })();
