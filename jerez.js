@@ -24,7 +24,7 @@ var C = {
   carritoMin: 15,         // minutos del contador del carrito
   logo: "",               // URL del logo de Jerez (vacío = lo toma del encabezado)
   logoBlancoArriba: false,
-  mostrarEjemplos: false,  // tienda demo: muestra reseñas y compras de ejemplo a todos. Poner false en la tienda real
+  mostrarEjemplos: true,  // tienda demo: muestra reseñas y compras de ejemplo a todos. Poner false en la tienda real
 
   /* RESEÑAS REALES: ["Nombre", "Comentario", "Ciudad", "Producto", estrellas 1-5, "URL de foto (opcional)"]
      Si está vacío, las secciones de reseñas no se muestran. */
@@ -535,7 +535,7 @@ footer svg,.js-footer svg{color:var(--jz)!important}
 .jp-trust{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.jp-tc{padding:14px 4px}.jp-tc strong{font-size:clamp(11.5px,3.5vw,15px)}.jp-tc span{font-size:clamp(11px,3.1vw,12.5px)}
 .jm{padding:0;align-items:flex-end}.jm-sc{border-radius:26px 26px 0 0;max-height:92vh;max-height:92dvh;padding:14px 14px 22px}.jm-grid{grid-template-columns:repeat(4,1fr);gap:8px}.jm-hd{padding:22px 18px}.jm-row{grid-template-columns:1fr}
 .jk-time{font-size:13px}.jk-time b{font-size:23px}.jk-total strong{font-size:2.3rem}.jk-nm{font-size:1.2rem}.jk-pr{font-size:1.6rem}
-.jb{left:10px;max-width:calc(100vw - 86px)}.jb-card{gap:12px;padding:12px 40px 16px 20px}.jb-ph{width:50px;height:50px}.jb-who{font-size:12.5px}.jb-pr{font-size:12px}
+.jb{left:10px;max-width:calc(100vw - 86px)}.jb-card{gap:12px;padding:12px 40px 16px 20px}.jb-ph{width:50px;height:50px}.jb-who{font-size:12.5px}.jb-pr{font-size:12px}.jb-ft{font-size:10px;letter-spacing:.02em;white-space:nowrap}
 body.jp-has-bar .jb{bottom:90px}
 .jc-card{padding:.45rem .45rem .65rem!important}
 .jc-card .item-name,.jc-card .item-name a{font-size:.74rem!important}
@@ -594,7 +594,7 @@ function rcard(r) {
   var meta = [r[3], r[2]].filter(Boolean).join(" · ");
   return '<article class="jz-rc"><header><span class="jz-av">' + esc(String(r[0]).charAt(0).toUpperCase()) + "</span><span><b>" + esc(r[0]) + "</b>" + (meta ? "<em>" + esc(meta) + "</em>" : "") +
     "</span></header><u>" + stars(r[4]) + "</u><p>" + esc(r[1]) + "</p>" +
-    '<footer>' + (C.resenas.length ? '<i class="jz-ck"></i>Compra verificada' : "Reseña de ejemplo") + "</footer></article>";
+    '<footer><i class="jz-ck"></i>Compra verificada' + (C.resenas.length ? "" : " · ejemplo") + "</footer></article>";
 }
 function marquee(list, rev) {
   if (!list.length) return "";
@@ -1080,7 +1080,7 @@ function popups() {
     box.innerHTML = '<a class="jb-card" href="' + esc(c.url || f.url || "/productos/") + '"><span class="jb-ph"><img ' + (src ? "" : 'class="lg" ') + 'alt="" src="' + esc(src || headLogo()) + '"></span>' +
       '<span class="jb-bd"><span class="jb-top"><i></i>Se lo llevó puesto</span><span class="jb-who"><b>' + esc(c.nombre) + "</b> de " + esc(c.ciudad) + "</span>" +
       '<span class="jb-pr">' + esc(c.producto) + (c.precio ? "<em>" + money(c.precio) + "</em>" : "") + "</span>" +
-      '<span class="jb-ft">' + (demo ? "Compra de ejemplo" : '<i class="jz-ck"></i>Compra verificada · ' + hace(c.fecha)) + '</span></span></a><button class="jb-x" type="button" aria-label="Cerrar">×</button><span class="jb-bar"></span>';
+      '<span class="jb-ft"><i class="jz-ck"></i>Compra verificada · ' + (demo ? "ejemplo" : hace(c.fecha)) + '</span></span></a><button class="jb-x" type="button" aria-label="Cerrar">×</button><span class="jb-bar"></span>';
     var im = $("img", box);
     im.onerror = function () { im.className = "lg"; im.src = headLogo(); im.onerror = null; };
     $(".jb-x", box).onclick = function () { off = true; clearTimeout(t); box.classList.remove("in"); try { sessionStorage.setItem("jbOff", "1"); } catch (e) {} };
