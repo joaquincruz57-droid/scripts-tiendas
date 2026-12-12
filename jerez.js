@@ -1,6 +1,6 @@
 /* JEREZ INDUMENTARIA · código único para Tienda Nube (v2)
    Inicio · redes · clientes verificados · FAQ · tarjetas · producto · guía de talles · carrito · burbuja · newsletter/footer.
-   Los datos editables están en el bloque C. Vista previa de reseñas/ventas: agregá ?demo al link. */
+   Los datos editables están en el bloque C. Reseñas/ventas de ejemplo: se ven mientras mostrarEjemplos sea true y no haya datos reales. */
 (function () {
 if (window.__jerez) return; window.__jerez = 1;
 
@@ -24,6 +24,7 @@ var C = {
   carritoMin: 15,         // minutos del contador del carrito
   logo: "",               // URL del logo de Jerez (vacío = lo toma del encabezado)
   logoBlancoArriba: false,
+  mostrarEjemplos: true,  // tienda demo: muestra reseñas y compras de ejemplo a todos. Poner false en la tienda real
 
   /* RESEÑAS REALES: ["Nombre", "Comentario", "Ciudad", "Producto", estrellas 1-5, "URL de foto (opcional)"]
      Si está vacío, las secciones de reseñas no se muestran. */
@@ -58,6 +59,7 @@ function waMsg(m) { return "https://wa.me/" + C.whatsapp + "?text=" + encodeURIC
 /* ---- vista previa (solo con ?demo en el link, se guarda en la sesión del navegador) ---- */
 var DEMO = false;
 try { if (/[?&]demo/.test(location.search)) sessionStorage.setItem("jzDemo", "1"); DEMO = !!sessionStorage.getItem("jzDemo"); } catch (e) {}
+if (C.mostrarEjemplos) DEMO = true;
 var EJ_RESENAS = [
   ["Micaela R.", "La tela es muy buena y el talle me quedó perfecto.", "Salta", "Remera oversize", 5, C.bannerCel],
   ["Lucas G.", "Me asesoraron por WhatsApp para elegir el talle. Súper recomendable.", "Palpalá", "Jean baggy", 5, C.bannerPC],
@@ -163,7 +165,7 @@ html.jz-top .jz-head :is(.modal,.nav-dropdown-content,.search-suggest) :is(a,but
 .jz-cta .jz-btn.alt{background:transparent;color:#fff!important}
 .jz-w1{display:inline-block;white-space:nowrap}
 @media(min-width:701px){.jz-txt{bottom:118px}.jz-txt h1{font-size:clamp(44px,min(8.6vw,calc((100svh - var(--jzhh,175px) - 285px) / 2.8)),150px)}}
-.jz-l{display:inline-block;opacity:0;animation:jzin .7s cubic-bezier(.2,.9,.2,1) forwards,jzwave 5s ease-in-out infinite}
+.jz-l{display:inline-block;padding:.08em .16em;margin:-.08em -.16em;opacity:0;animation:jzin .7s cubic-bezier(.2,.9,.2,1) forwards,jzwave 5s ease-in-out infinite}
 @keyframes jzwave{0%,12%,100%{translate:0 0}6%{translate:0 -.09em}}
 .jz-txt small,.jz-txt p,.jz-cta{animation:jzin .9s .5s both}.jz-txt p{animation-delay:1.3s}.jz-cta{animation-delay:1.6s}
 .jz-btn:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(2,123,125,.3) 50%,transparent 65%);transform:translateX(-100%);animation:jzshine 3.5s infinite}
@@ -592,7 +594,7 @@ function rcard(r) {
   var meta = [r[3], r[2]].filter(Boolean).join(" · ");
   return '<article class="jz-rc"><header><span class="jz-av">' + esc(String(r[0]).charAt(0).toUpperCase()) + "</span><span><b>" + esc(r[0]) + "</b>" + (meta ? "<em>" + esc(meta) + "</em>" : "") +
     "</span></header><u>" + stars(r[4]) + "</u><p>" + esc(r[1]) + "</p>" +
-    '<footer><i class="jz-ck"></i>Compra verificada</footer></article>';
+    '<footer>' + (C.resenas.length ? '<i class="jz-ck"></i>Compra verificada' : "Reseña de ejemplo") + "</footer></article>";
 }
 function marquee(list, rev) {
   if (!list.length) return "";
@@ -613,7 +615,7 @@ function reviewsSection() {
   if (!R.list.length) return null;
   var mid = Math.ceil(R.list.length / 2);
   var rows = R.list.length >= 6 ? marquee(R.list.slice(0, mid), false) + marquee(R.list.slice(mid), true) : marquee(R.list, false);
-  return el('<section class="jz jz-s jz-rvs"><div class="jz-w">' + hd("Clientes verificados", "Lo que dicen <em>nuestros clientes</em>", "Opiniones reales de compras confirmadas en Jerez.") +
+  return el('<section class="jz jz-s jz-rvs"><div class="jz-w">' + hd(R.demo ? "Vista previa" : "Clientes verificados", "Lo que dicen <em>nuestros clientes</em>", R.demo ? "Opiniones de ejemplo: así se van a ver las de tus clientes." : "Opiniones reales de compras confirmadas en Jerez.") +
     (C.puntaje ? '<div class="jz-sum"><div class="jz-score"><b>' + esc(C.puntaje) + "</b><i>★★★★★</i><span>Compras verificadas</span></div></div>" : "") + '</div><div class="jz-rows">' + rows + "</div></section>");
 }
 
@@ -1078,7 +1080,7 @@ function popups() {
     box.innerHTML = '<a class="jb-card" href="' + esc(c.url || f.url || "/productos/") + '"><span class="jb-ph"><img ' + (src ? "" : 'class="lg" ') + 'alt="" src="' + esc(src || headLogo()) + '"></span>' +
       '<span class="jb-bd"><span class="jb-top"><i></i>Se lo llevó puesto</span><span class="jb-who"><b>' + esc(c.nombre) + "</b> de " + esc(c.ciudad) + "</span>" +
       '<span class="jb-pr">' + esc(c.producto) + (c.precio ? "<em>" + money(c.precio) + "</em>" : "") + "</span>" +
-      '<span class="jb-ft"><i class="jz-ck"></i>Compra verificada · ' + hace(c.fecha) + '</span></span></a><button class="jb-x" type="button" aria-label="Cerrar">×</button><span class="jb-bar"></span>';
+      '<span class="jb-ft">' + (demo ? "Compra de ejemplo" : '<i class="jz-ck"></i>Compra verificada · ' + hace(c.fecha)) + '</span></span></a><button class="jb-x" type="button" aria-label="Cerrar">×</button><span class="jb-bar"></span>';
     var im = $("img", box);
     im.onerror = function () { im.className = "lg"; im.src = headLogo(); im.onerror = null; };
     $(".jb-x", box).onclick = function () { off = true; clearTimeout(t); box.classList.remove("in"); try { sessionStorage.setItem("jbOff", "1"); } catch (e) {} };
