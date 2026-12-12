@@ -472,7 +472,8 @@ window.SB_ENVIO_TXT = '$' + String(window.SB_ENVIO).replace(/\B(?=(\d{3})+(?!\d)
     { n: 'Nike',        img: 'Logotipo%20Nike%20sobre%20ondas%20azules.png',           url: 'https://simoneshoes5.mitiendanube.com/nike-xp2qa' },
     { n: 'Puma',        img: 'Logotipo%20Puma%20en%20azul%20degradado.png',            url: 'https://simoneshoes5.mitiendanube.com/puma-qtgdk' },
     { n: 'Vans',        img: 'Logotipo%20VANS%C2%AE%20sobre%20ondas%20azules.png',     url: 'https://simoneshoes5.mitiendanube.com/vans-dqnv2' },
-    { n: 'Jordan',      img: 'Silueta%20Jumpman%20sobre%20ondas%20azules.png',         url: 'https://simoneshoes5.mitiendanube.com/jordan-1yg28' }
+    { n: 'Jordan',      img: 'Silueta%20Jumpman%20sobre%20ondas%20azules.png',         url: 'https://simoneshoes5.mitiendanube.com/jordan-1yg28' },
+    { n: 'Gorras',      img: 'Gorra%20negra%20sobre%20ondas%20azules.png',             url: 'https://simoneshoes5.mitiendanube.com/gorras-14imp' }
   ];
 
   /* ---------- CSS ---------- */
@@ -503,7 +504,7 @@ window.SB_ENVIO_TXT = '$' + String(window.SB_ENVIO).replace(/\B(?=(\d{3})+(?!\d)
 .sbc.in .sbc-title::after{width:64px}
 .sbc-sub{margin-top:12px;font-size:.95rem;line-height:1.5;color:#6b7684}
 
-.sbc-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:24px}
+.sbc-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:20px}
 .sbc-item{
   display:flex;flex-direction:column;align-items:center;gap:16px;text-decoration:none!important;
   opacity:0;transform:translateY(28px);
@@ -542,6 +543,7 @@ window.SB_ENVIO_TXT = '$' + String(window.SB_ENVIO).replace(/\B(?=(\d{3})+(?!\d)
 
 @media(max-width:1000px){
   .sbc-grid{grid-template-columns:repeat(3,1fr);gap:26px 18px}
+  .sbc-item:last-child:nth-child(3n+1){grid-column:2}
 }
 @media(max-width:700px){
   .sbc{padding:32px 0 38px}
