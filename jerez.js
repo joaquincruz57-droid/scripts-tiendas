@@ -24,7 +24,7 @@ var C = {
   carritoMin: 15,         // minutos del contador del carrito
   logo: "",               // URL del logo de Jerez (vacío = lo toma del encabezado)
   logoBlancoArriba: false,
-  mostrarEjemplos: true,  // tienda demo: muestra reseñas y compras de ejemplo a todos. Poner false en la tienda real
+  mostrarEjemplos: false,  // tienda demo: muestra reseñas y compras de ejemplo a todos. Poner false en la tienda real
 
   /* RESEÑAS REALES: ["Nombre", "Comentario", "Ciudad", "Producto", estrellas 1-5, "URL de foto (opcional)"]
      Si está vacío, las secciones de reseñas no se muestran. */
