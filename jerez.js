@@ -983,6 +983,9 @@ function hideOriginals(root, btn) {
     if (!t || t.length > 140) return;
     if (/^total:?$/i.test(t) || /env[ií]o gratis/i.test(t) || (/transferencia/i.test(t) && /%|off/i.test(t)) || /^o\s*\$\s*[\d.,]+/i.test(t)) ocultar(e, root, btn);
   });
+  /* fila "Subtotal" de Tienda Nube */
+  $$("*", root).forEach(function (e) { if (!e.closest(".jk,.jk-hide") && /^subtotal\b/i.test(own(e))) ocultar(e, root, btn); });
+  $$(".js-ajax-cart-total,.js-cart-total,.js-cart-subtotal", root).forEach(function (e) { if (!e.closest(".jk,.jk-hide")) ocultar(e, root, btn); });
   $$('[role="progressbar"],.progress,.progress-bar', root).forEach(function (b) { ocultar(b, root, btn); });
   $$("a,button", root).forEach(function (a) { if (/^ver m[aá]s productos$/i.test((a.textContent || "").trim())) a.classList.add("jk-more"); });
   btn.classList.add("jk-hide");
@@ -1001,7 +1004,7 @@ function buildTop() {
 }
 function buildPay() {
   var R = revs();
-  return el('<div class="jz jk jk-pay jzo">' + ratingLine("jk-rate") + marquee(R.list, false) +
+  return el('<div class="jz jk jk-pay jzo">' + ratingLine("jk-rate") + (R.demo ? '<p style="margin:0 0 4px;font-size:11px;color:#7b8c8c">Reseñas de ejemplo</p>' : "") + marquee(R.list, false) +
     '<div class="jk-total"><span>Total:</span><strong data-jk="total"></strong></div><p class="jk-lab">Iniciá el pago con:</p>' +
     '<button type="button" class="jk-opt" data-jk-go><span class="jk-hd"><span><span class="jk-nm">Pago con tarjeta</span><span class="jk-sb"><b>' + C.cuotas + ' cuotas sin interés</b> de <span data-jk="cuota"></span></span></span><span class="jk-pr" data-jk="card"></span></span><span class="jk-go">Iniciar compra' + ic("arrow") + "</span></button>" +
     '<button type="button" class="jk-opt jk-tr" data-jk-go><span class="jk-hd"><span><span class="jk-nm">Transferencia<span class="jk-off">-' + C.transferencia + '%</span></span><span class="jk-sb">Ahorrás <b data-jk="save"></b> · elegila al pagar</span></span><span class="jk-pr"><s data-jk="old"></s><span data-jk="tr"></span></span></span><span class="jk-go">Iniciar compra' + ic("arrow") + "</span></button>" +
