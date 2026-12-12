@@ -12,8 +12,13 @@ var C = {
   maps: "https://maps.app.goo.gl/UsaZ7M6eHohkdysX6",
   coords: "-24.181991,-65.3058243",
   direccion: "Gral. Balcarce 592",
-  instagram: "",      // usuario sin @. Vacío = no se muestra la sección
-  seguidores: 0,      // número real. 0 = no se muestra
+  instagram: "jerezindumentaria_",
+  seguidores: 53,
+  tiktok: "jerezindumentaria",
+  seguidoresTT: 76,
+  envioGratis: 0,   // monto mínimo para envío gratis. 0 = no hay
+  resenas: [],      // reseñas reales: ["Nombre", "Comentario"]
+  talles: [],       // medidas reales: ["M", ancho, largo]
   transferencia: 20,
   cuotas: 3,
   logoBlancoArriba: false, // true si el logo es oscuro y no se ve sobre el banner
@@ -216,9 +221,7 @@ function home() {
     "<div><b>" + C.transferencia + "%</b><span>Off transferencia</span></div><div><b>" + C.cuotas + "</b><span>Cuotas sin interés</span></div><div><b>1</b><span>Local en el centro</span></div></div></div></div></section>");
 
   var after = [];
-  if (C.instagram) after.push(el('<section class="jz jz-s jz-ig"><div class="jz-w jz-rv">' + (C.seguidores ? "<b>+" + C.seguidores.toLocaleString("es-AR") + "</b>" : "") +
-    "<h2>Seguinos en Instagram</h2><p>Lanzamientos, promos y novedades antes que nadie.</p>" +
-    '<a class="jz-btn" href="https://www.instagram.com/' + C.instagram + '/" target="_blank" rel="noopener">@' + C.instagram + "</a></div></section>"));
+  after.push(social());
 
   after.push(el('<section class="jz jz-s"><div class="jz-w jz-rv"><h2>Venís, te lo probás,<br>te lo llevás puesto</h2><div class="jz-box jz-two" style="margin-top:30px">' +
     '<iframe loading="lazy" title="Mapa de Jerez Indumentaria" src="https://maps.google.com/maps?q=' + C.coords + '&z=16&output=embed"></iframe>' +
@@ -285,6 +288,8 @@ function cards() {
 /* ========== AVISOS DE COMPRAS (solo si hay ventas cargadas) ========== */
 function popups() {
   var list = C.compras.filter(function (c) { var d = Date.now() - new Date(c.fecha); return d >= 0 && d < 30 * 864e5; });
+  var demo = !list.length && DEMO;
+  if (demo) list = EJ_COMPRAS;
   if (!list.length) return;
   var box = el('<div class="jz jz-pop"></div>'), i = 0, off = false;
   document.body.appendChild(box);
@@ -292,7 +297,7 @@ function popups() {
     if (off) return;
     var c = list[i++ % list.length], h = Math.max(1, Math.round((Date.now() - new Date(c.fecha)) / 36e5));
     box.innerHTML = '<img src="' + c.img + '" alt=""><a href="' + c.url + '"><b>' + c.nombre + " de " + c.ciudad + "</b> compró<br>" + c.producto + " " + money(c.precio) +
-      "<br><small>hace " + (h < 24 ? h + " h" : Math.round(h / 24) + " d") + ' en Jerez</small></a><button aria-label="Cerrar">×</button>';
+      "<br><small>hace " + (h < 24 ? h + " h" : Math.round(h / 24) + " d") + ' en Jerez' + (demo ? " · ejemplo" : "") + '</small></a><button aria-label="Cerrar">×</button>';
     $("button", box).onclick = function () { off = true; box.classList.remove("in"); };
     box.classList.add("in");
     setTimeout(function () { box.classList.remove("in"); setTimeout(show, 12000); }, 6500);
@@ -300,20 +305,219 @@ function popups() {
   setTimeout(show, 6000);
 }
 
+/* ========== VISTA PREVIA (ejemplos solo con ?demo en el link) ========== */
+var DEMO = false;
+try { if (/[?&]demo/.test(location.search)) sessionStorage.setItem("jzDemo", "1"); DEMO = !!sessionStorage.getItem("jzDemo"); } catch (e) {}
+var EJ_COMPRAS = [["Lucas", "Palpalá", "Remera oversize", 34900], ["Sofía", "San Salvador de Jujuy", "Jean baggy", 64900], ["Mateo", "Salta", "Buzo oversize", 79900]].map(function (c, i) {
+  return { nombre: c[0], ciudad: c[1], producto: c[2], precio: c[3], img: C.bannerCel, url: "/productos/", fecha: new Date(Date.now() - (i + 1) * 36e5).toISOString() };
+});
+var EJ_RESENAS = [["Micaela R.", "La tela es muy buena y el talle me quedó perfecto."], ["Lucas G.", "Me asesoraron por WhatsApp para elegir el talle."], ["Camila F.", "Llegó rápido y es igual a la foto."], ["Agustín P.", "Pagué por transferencia y ahorré un montón."]];
+
+var CSS2 = `
+.js-item-product :is(.item-image,.js-item-image-padding),.js-item-product .item-image img{border-radius:16px!important;overflow:hidden}
+.js-item-product .js-item-image-padding img{transition:scale .6s}.js-item-product:hover .js-item-image-padding img{scale:1.06}
+.jz-hero picture img{animation:jzzoom 16s ease-in-out infinite alternate}
+@keyframes jzzoom{to{transform:scale(1.12)}}
+.jz-w1{display:inline-block;white-space:nowrap}
+.jz-l{display:inline-block;opacity:0;animation:jzin .7s cubic-bezier(.2,.9,.2,1) forwards,jzwave 5s ease-in-out infinite}
+@keyframes jzin{from{opacity:0;transform:translateY(60%) rotate(8deg)}to{opacity:1;transform:none}}
+@keyframes jzwave{0%,12%,100%{translate:0 0}6%{translate:0 -.09em}}
+.jz-txt small,.jz-txt p,.jz-cta{animation:jzin .9s .5s both}.jz-txt p{animation-delay:1.3s}.jz-cta{animation-delay:1.6s}
+.jz-btn{position:relative;overflow:hidden;transition:translate .25s}.jz-btn:hover{translate:0 -3px}
+.jz-btn:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(2,123,125,.3) 50%,transparent 65%);transform:translateX(-100%);animation:jzshine 3.5s infinite}
+@keyframes jzshine{60%,100%{transform:translateX(100%)}}
+.jz-ben>div{transition:opacity .7s,transform .7s,translate .25s}.jz-ben>div:hover{translate:0 -6px}
+.jz-grid video{transition:scale .5s}.jz-grid a:hover video{scale:1.07}
+
+.jz-soc{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:30px}
+.jz-soc a{display:block;padding:34px 16px;border-radius:24px;color:#fff;background:linear-gradient(145deg,var(--jz),var(--jzd));transition:translate .3s}
+.jz-soc a:last-child{background:linear-gradient(145deg,#182727,#050c0c)}
+.jz-soc a:hover{translate:0 -8px}
+.jz-soc b{display:block;font:400 clamp(70px,10vw,130px)/1 'Bebas Neue',sans-serif}
+.jz-soc i{display:block;height:5px;margin:16px auto;max-width:240px;background:#fff;border-radius:5px;transform:scaleX(0);transition:transform 2.6s ease-out}
+.jz-soc .go i{transform:none}
+
+.js-product-variants .btn-variant{min-width:54px;height:48px;display:inline-flex!important;align-items:center;justify-content:center;border-radius:12px!important;font-weight:700;transition:translate .2s}
+.js-product-variants .btn-variant:hover{translate:0 -3px}
+.js-product-variants .btn-variant.selected{background:var(--jz)!important;border-color:var(--jz)!important;color:#fff!important}
+.js-product-variants .btn-variant.selected *{color:#fff!important}
+.js-payment-discount-price-product-container,.js-payment-discount-price-cart-container,.cart-secondary-total-container{display:none!important}
+.js-prod-submit-form{border:0!important;border-radius:99px!important;background:var(--jz)!important;color:#fff!important;min-height:54px;font-weight:700!important;letter-spacing:2px;text-transform:uppercase;animation:jzpulse 2.2s infinite}
+@keyframes jzpulse{0%{box-shadow:0 0 0 0 rgba(2,123,125,.55)}70%,100%{box-shadow:0 0 0 14px rgba(2,123,125,0)}}
+.jz-pp{margin:18px 0;display:grid;gap:12px;min-width:0}
+.jz-pp p{margin:0}
+.jz-best{padding:18px 22px;border-radius:20px;background:linear-gradient(135deg,var(--jz),#013f40);color:#fff}
+.jz-best strong{display:block;font-size:34px}
+.jz-pill{padding:13px 18px;border-radius:14px;background:#eef8f8;border:1px solid #bfe0e0;text-align:center}
+.jz-warn{background:#fff8e6;border-color:#f2d48a}
+.jz-link{border:0;background:none;padding:0;color:var(--jz);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
+.jz-three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;font-size:12px}
+.jz-three div{border:1px solid #dcebeb;border-radius:14px;padding:12px 6px}.jz-three b{display:block;color:var(--jz)}
+.jz-logos{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.jz-logos img{height:26px;border:1px solid #dcebeb;border-radius:6px;padding:3px 5px;background:#fff}
+.jz-rev{overflow:hidden;width:0;min-width:100%;contain:inline-size}
+.jz-rev>div{display:flex;width:max-content;animation:jzrun 30s linear infinite}
+.jz-rev blockquote{width:230px;margin:0 10px 0 0;padding:14px;border:1px solid #dcebeb;border-radius:14px;font-size:13px}
+.jz-fix{display:none}
+.jz-guide{border:0;border-radius:22px;padding:24px;width:min(520px,92vw);max-height:85vh}
+.jz-guide::backdrop{background:rgba(0,20,20,.65)}
+.jz-guide table{width:100%;border-collapse:collapse;text-align:center;margin:14px 0}
+.jz-guide :is(td,th){padding:9px;border-bottom:1px solid #dcebeb}
+.jz-opt{display:block;width:100%;margin-top:10px;padding:14px;border-radius:16px;border:2px solid var(--jz);background:#fff;color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:translate .2s}
+.jz-opt:hover{translate:0 -3px}.jz-opt b{float:right;font-size:20px}
+.jz-opt.tr{background:var(--jz);color:#fff}
+.jz-prog{height:8px;border-radius:8px;background:#e1eeee;margin-top:8px}.jz-prog i{display:block;height:100%;border-radius:8px;background:var(--jz);transition:width 1s}
+@media(max-width:700px){
+.jz-soc{gap:10px}.jz-soc a{padding:22px 8px;font-size:12px}
+.jz-fix{display:flex;position:fixed;left:10px;right:10px;bottom:10px;z-index:80;align-items:center;gap:10px;padding:10px 14px;background:#fff;border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.jz-fix span{flex:1;min-width:0;font-size:12px}.jz-fix .jz-btn{min-height:44px;padding:0 18px}
+body.jz-hasfix{padding-bottom:90px}.jz-hasfix .jz-pop{bottom:90px}
+}
+@media(prefers-reduced-motion:reduce){.jz-hero picture img,.jz-l,.jz-btn:after,.jz-rev>div,.js-prod-submit-form{animation:none}.jz-l{opacity:1}}
+`;
+
+var LOGOS = ["visa", "mastercard", "amex", "ar/tarjeta-naranja", "ar/cabal", "mercadopago"].map(function (n) {
+  return '<img src="https://d26lpennugtm8s.cloudfront.net/assets/common/img/logos/payment/new_logos_payment/' + n + '@2x.png" alt="" onerror="this.remove()">';
+}).join("");
+
+function social() {
+  var card = function (red, url, user, n) {
+    return '<a href="' + url + '" target="_blank" rel="noopener">' + red + '<b data-n="' + n + '">0</b>seguidores<i></i>@' + user + "</a>";
+  };
+  return el('<section class="jz jz-s"><div class="jz-w jz-rv" style="text-align:center"><h2>Seguinos en redes</h2><div class="jz-soc">' +
+    card("Instagram", "https://www.instagram.com/" + C.instagram + "/", C.instagram, C.seguidores) +
+    card("TikTok", "https://www.tiktok.com/@" + C.tiktok, C.tiktok, C.seguidoresTT) + "</div></div></section>");
+}
+
+function animate() {
+  var h = $(".jz-txt h1"), i = 0;
+  if (h) {
+    h.setAttribute("aria-label", h.textContent);
+    h.innerHTML = C.titulo.split("<br>").map(function (line) {
+      return line.split(" ").map(function (w) {
+        return '<span class="jz-w1" aria-hidden="true">' + w.split("").map(function (l) {
+          var d = (++i * .05).toFixed(2);
+          return '<span class="jz-l" style="animation-delay:' + d + "s," + (+d + 2) + 's">' + l + "</span>";
+        }).join("") + "</span>";
+      }).join(" ");
+    }).join("<br>");
+  }
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      var t = e.target, b = $("b[data-n]", t), start;
+      io.unobserve(t);
+      t.classList.add("in");
+      if (!b) return;
+      t.classList.add("go");
+      requestAnimationFrame(function step(now) {
+        start = start || now;
+        var k = Math.min((now - start) / 2600, 1);
+        b.textContent = "+" + Math.round(b.dataset.n * (1 - Math.pow(1 - k, 2)));
+        if (k < 1) requestAnimationFrame(step);
+      });
+    });
+  }, { threshold: .25 });
+  $$(".jz-ben>div").forEach(function (d, n) { d.classList.add("jz-rv"); d.style.transitionDelay = n * .12 + "s"; io.observe(d); });
+  $$(".jz-soc a").forEach(function (a) { io.observe(a); });
+}
+
+function rename() {
+  $$(".newsletter-footer :is(.h1-md,.h2)").forEach(function (n) {
+    if (n.textContent !== "Formá parte de Jerez") n.textContent = "Formá parte de Jerez";
+  });
+}
+
+function reviews() {
+  var r = C.resenas.length ? C.resenas : DEMO ? EJ_RESENAS : [];
+  if (!r.length) return "";
+  var set = r.map(function (x) { return "<blockquote>★★★★★<br>" + x[1] + "<br><b>" + x[0] + (C.resenas.length ? "" : " (ejemplo)") + "</b></blockquote>"; }).join("");
+  return '<div class="jz-rev"><div>' + set + set + "</div></div>";
+}
+
+/* ========== PÁGINA DE PRODUCTO ========== */
+function product() {
+  if (!/\/productos\/[^\/]+/i.test(location.pathname.replace(/\/+$/, ""))) return;
+  var form = $("form.js-product-form, form#product_form, .js-product-form");
+  var price = $$(".js-price-display").filter(function (p) { return !p.closest(".js-item-product"); })[0];
+  if (!form || !price) return;
+  var n = parseFloat(price.getAttribute("data-product-price")) / 100;
+  if (!n) return;
+  var pay = $(".jz-pp.top");
+  if (!pay) {
+    pay = el('<div class="jz jz-pp top"></div>');
+    form.before(pay);
+    var rows = C.talles.length ? C.talles : DEMO ? [["S", 52, 68], ["M", 55, 70], ["L", 58, 72], ["XL", 61, 74]] : [];
+    var guide = el('<dialog class="jz jz-guide"><h2 style="font-size:40px">Guía de talles</h2><p>Estirá sobre una mesa una prenda que te quede bien. Medí el ancho de axila a axila y el largo desde el hombro. En pantalones, medí cintura y largo.</p>' +
+      (rows.length ? "<table><tr><th>Talle</th><th>Ancho (cm)</th><th>Largo (cm)</th></tr>" + rows.map(function (r) { return "<tr><td>" + r.join("</td><td>") + "</td></tr>"; }).join("") + "</table>" + (C.talles.length ? "" : "<p><b>Medidas de ejemplo.</b></p>") : "<p>Pasanos tus medidas y te decimos qué talle elegir.</p>") +
+      '<p><a class="jz-btn" href="' + WA + '" target="_blank" rel="noopener">Consultar talle</a> <button type="button" class="jz-link">Cerrar</button></p></dialog>');
+    document.body.appendChild(guide);
+    $("button", guide).onclick = function () { guide.close(); };
+    var after = el('<div class="jz jz-pp"><p class="jz-pill jz-warn">Antes de comprar, revisá la <button type="button" class="jz-link">guía de talles</button></p><p class="jz-pill"><b>Envíos a todo el país</b></p>' + reviews() +
+      '<div class="jz-logos">' + LOGOS + '</div><div class="jz-three"><div><b>Cambios</b>Sin uso y con etiqueta</div><div><b>Asesoramiento</b>Por WhatsApp</div><div><b>Local</b>' + C.direccion + "</div></div>" +
+      '<p style="text-align:center">¿Dudas? <a class="jz-link" href="' + WA + '" target="_blank" rel="noopener">Escribinos</a></p><div>' +
+      [["¿Puedo cambiar la prenda?", "Sí, sin uso, con etiquetas y en perfecto estado."], ["¿Cómo sigo mi pedido?", "Cuando lo despachamos te enviamos el código de seguimiento."], ["¿Puedo retirar en el local?", "Sí, coordinando antes. Estamos en " + C.direccion + "."]].map(function (f) { return "<details><summary>" + f[0] + "</summary><p>" + f[1] + "</p></details>"; }).join("") + "</div></div>");
+    form.after(after);
+    $(".jz-warn button", after).onclick = function () { guide.showModal(); };
+
+    var fix = el('<div class="jz jz-fix"><span></span><button type="button" class="jz-btn"></button></div>');
+    var variants = $(".js-product-variants", form) || $(".js-product-variants");
+    $("button", fix).textContent = variants ? "Elegir talle" : "Comprar";
+    $("button", fix).onclick = function () {
+      var b = $(".js-prod-submit-form", form);
+      if (!variants && b) b.click(); else (variants || form).scrollIntoView({ behavior: "smooth", block: "center" });
+    };
+    document.body.appendChild(fix);
+    document.body.classList.add("jz-hasfix");
+  }
+  if (pay.dataset.p == n) return;
+  pay.dataset.p = n;
+  var t = n * (1 - C.transferencia / 100);
+  pay.innerHTML = '<div class="jz-best">Mejor precio por transferencia<strong>' + money(t) + "</strong>Ahorrás " + money(n - t) + '</div><p class="jz-pill">' + C.cuotas + " cuotas sin interés de <b>" + money(n / C.cuotas) + "</b></p>";
+  var h1 = $("h1:not(header h1)");
+  $(".jz-fix span").textContent = (h1 ? h1.textContent.trim() : "") + " · " + money(n);
+}
+
+/* ========== CARRITO ========== */
+function cart() {
+  var btn = $('input[name="go_to_checkout"], .js-ajax-cart-submit input[type=submit], input.js-ajax-cart-submit');
+  if (!btn) return;
+  var root = btn.closest("#modal-cart, .js-modal-cart, form") || btn.parentNode;
+  var node = $(".js-ajax-cart-total, .js-cart-total, .js-cart-subtotal", root);
+  var total = node ? parseFloat(node.textContent.replace(/[^\d,]/g, "").replace(",", ".")) || 0 : 0;
+  var box = $(".jz-cart", root);
+  if (!total) { if (box) box.remove(); btn.style.display = ""; return; }
+  if (!box) {
+    box = el('<div class="jz jz-cart jz-pp"></div>');
+    btn.before(box);
+    box.addEventListener("click", function (e) { if (e.target.closest(".jz-opt")) { e.preventDefault(); btn.click(); } });
+  }
+  if (btn.style.display !== "none") btn.style.display = "none";
+  if (box.dataset.t == total) return;
+  box.dataset.t = total;
+  var free = C.envioGratis, rest = free - total;
+  box.innerHTML = (free ? '<div class="jz-pill">' + (rest > 0 ? "Te faltan <b>" + money(rest) + "</b> para el envío gratis" : "<b>¡Tenés envío gratis!</b>") + '<div class="jz-prog"><i style="width:' + Math.min(100, total / free * 100) + '%"></i></div></div>' : '<p class="jz-pill"><b>Enviamos a todo el país</b></p>') +
+    reviews() +
+    '<div><button type="button" class="jz-opt">Pago con tarjeta<b>' + money(total) + "</b><br><small>" + C.cuotas + " cuotas sin interés de " + money(total / C.cuotas) + "</small></button>" +
+    '<button type="button" class="jz-opt tr">Transferencia -' + C.transferencia + "%<b>" + money(total * (1 - C.transferencia / 100)) + "</b><br><small>Elegila al pagar</small></button></div>" +
+    '<div class="jz-logos">' + LOGOS + "</div>";
+}
+function refresh() { cards(); product(); cart(); rename(); }
+
 /* ========== ARRANQUE ========== */
 function start() {
   document.head.appendChild(el('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;600;700&family=Archivo:ital,wght@1,900&family=Bebas+Neue&display=swap">'));
   var s = document.createElement("style");
-  s.textContent = CSS + (C.logoBlancoArriba ? "html.jz-top .jz-head .logo-img{filter:brightness(0) invert(1)}" : "");
+  s.textContent = CSS + CSS2 + (C.logoBlancoArriba ? "html.jz-top .jz-head .logo-img{filter:brightness(0) invert(1)}" : "");
   document.head.appendChild(s);
   bar();
-  if (HOME) home();
-  cards();
+  if (HOME) { home(); animate(); }
+  refresh();
   popups();
   var t;
-  new MutationObserver(function () { clearTimeout(t); t = setTimeout(cards, 150); }).observe(document.body, { childList: true, subtree: true });
+  new MutationObserver(function () { clearTimeout(t); t = setTimeout(refresh, 150); }).observe(document.body, { childList: true, subtree: true });
   window.addEventListener("resize", function () { paintHead(); place(); });
-  window.addEventListener("load", function () { cards(); place(); });
+  window.addEventListener("load", function () { refresh(); place(); });
   window.dispatchEvent(new Event("resize"));
 }
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
