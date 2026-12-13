@@ -45,8 +45,18 @@ var C = {
   talles: [],
   /* Para "¿Qué talle soy?": [talle, altura máx cm, peso máx kg]. Ej: [["S",170,65],["M",178,78],["L",185,90]] */
   guiaTalle: [],
-  /* VENTAS REALES para la burbuja (últimos 30 días): {nombre,ciudad,producto,precio,img,url,fecha:"2026-12-12T18:00:00-03:00"} */
-  compras: []
+  /* VENTAS REALES para la burbuja: {nombre,ciudad,producto,precio}. Se muestra siempre el logo, sin foto del producto. */
+  compras: [
+    { nombre: "Jorge", ciudad: "Salta", producto: "Sastrero Baggy", precio: 49800 },
+    { nombre: "Marcos", ciudad: "Palpalá", producto: "Remera Oversize", precio: 58900 },
+    { nombre: "Matías", ciudad: "Tucumán", producto: "Remera Estampada", precio: 69000 },
+    { nombre: "Joaquín", ciudad: "Jujuy", producto: "Sastrero Baggy", precio: 98900 },
+    { nombre: "Sofía", ciudad: "Santa Fe", producto: "Pantalón Baggy", precio: 128900 },
+    { nombre: "Rocío", ciudad: "Córdoba", producto: "Remera Oversize", precio: 23900 },
+    { nombre: "Juan", ciudad: "Mendoza", producto: "Campera Over", precio: 89900 },
+    { nombre: "Fabricio", ciudad: "Jujuy", producto: "Buzo Rústico", precio: 89500 },
+    { nombre: "Nicolás", ciudad: "Santa Cruz", producto: "Remera Oversize", precio: 99500 }
+  ]
 };
 
 var WA = "https://wa.me/" + C.whatsapp + "?text=" + encodeURIComponent("Hola Jerez! Quiero hacer una consulta");
@@ -1031,9 +1041,7 @@ function cart() {
 function popups() {
   try { if (sessionStorage.getItem("jbOff") === "1") return; } catch (e) {}
   var list = C.compras.filter(function (c) {
-    if (!c.nombre || !c.ciudad || !c.producto || !c.fecha) return false;
-    var d = Date.now() - new Date(c.fecha).getTime();
-    return d >= 0 && d < 30 * 864e5;
+    return !!(c.nombre && c.ciudad && c.producto);
   });
   if (!list.length) return;
   var box = el('<div class="jz jb jzo" role="status" aria-live="polite"></div>'), i = Math.floor(Math.random() * list.length), off = false, t;
@@ -1065,11 +1073,11 @@ function popups() {
   function show() {
     if (off) return;
     if (document.hidden) { t = setTimeout(show, 3000); return; }
-    var c = list[i++ % list.length], f = find(c.producto), src = c.img || f.img;
+    var c = list[i++ % list.length], f = find(c.producto), src = c.img;
     box.innerHTML = '<a class="jb-card" href="' + esc(c.url || f.url || "/productos/") + '"><span class="jb-ph"><img ' + (src ? "" : 'class="lg" ') + 'alt="" src="' + esc(src || headLogo()) + '"></span>' +
       '<span class="jb-bd"><span class="jb-top"><i></i>Se lo llevó puesto</span><span class="jb-who"><b>' + esc(c.nombre) + "</b> de " + esc(c.ciudad) + "</span>" +
       '<span class="jb-pr">' + esc(c.producto) + (c.precio ? "<em>" + money(c.precio) + "</em>" : "") + "</span>" +
-      '<span class="jb-ft"><i class="jz-ck"></i>Compra verificada · ' + hace(c.fecha) + '</span></span></a><button class="jb-x" type="button" aria-label="Cerrar">×</button><span class="jb-bar"></span>';
+      '<span class="jb-ft"><i class="jz-ck"></i>Compra verificada</span></span></a><button class="jb-x" type="button" aria-label="Cerrar">×</button><span class="jb-bar"></span>';
     var im = $("img", box);
     im.onerror = function () { im.className = "lg"; im.src = headLogo(); im.onerror = null; };
     $(".jb-x", box).onclick = function () { off = true; clearTimeout(t); box.classList.remove("in"); try { sessionStorage.setItem("jbOff", "1"); } catch (e) {} };
