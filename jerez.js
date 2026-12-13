@@ -336,15 +336,15 @@ html.jz-top .jz-head :is(.modal,.nav-dropdown-content,.search-suggest) :is(a,but
 .jp-b2{border:2px solid var(--ink);background:var(--ink);color:#fff}
 .js-prod-submit-form{border:0!important;border-radius:999px!important;background:linear-gradient(135deg,#0b8e90,var(--jz) 55%,var(--jzx))!important;color:#fff!important;min-height:58px;height:58px;font:800 15px var(--fb)!important;letter-spacing:3px!important;text-transform:uppercase;animation:jzpulse 2.2s infinite;transition:transform .2s,filter .2s}
 .js-prod-submit-form:hover{transform:translateY(-2px);filter:brightness(1.08)}
-.form-row:has(.form-quantity){display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:12px;margin:0!important}
-.form-row:has(.form-quantity)>[class*=col]{padding:0!important;margin:0!important;max-width:none!important;width:auto!important}
-.form-row:has(.form-quantity)>[class*=col]:has(.form-quantity){flex:0 0 150px!important}
-.form-row:has(.form-quantity)>[class*=col]:not(:has(.form-quantity)){flex:1 1 auto!important;min-width:0}
-.form-quantity{display:flex!important;align-items:center;justify-content:space-between;width:100%;height:58px!important;min-height:58px;margin:0!important;padding:0 6px!important;border:2px solid var(--jz)!important;border-radius:999px!important;background:#fff!important;box-shadow:none!important;overflow:hidden}
-.form-quantity :is(.form-quantity-icon,.js-quantity-down,.js-quantity-up){display:grid!important;place-items:center;flex:none;width:40px;height:40px;margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;background:transparent!important;color:var(--jz)!important;cursor:pointer;transition:background .2s}
-.form-quantity :is(.form-quantity-icon,.js-quantity-down,.js-quantity-up):hover{background:var(--jzp)!important}
-.form-quantity :is(.form-quantity-icon,.js-quantity-down,.js-quantity-up) :is(svg,i){color:var(--jz)!important}
-.form-quantity input{flex:1 1 auto;width:100%;min-width:0;height:100%!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;text-align:center;font:800 17px var(--fb)!important;color:var(--ink)!important}
+:is(.js-product-form,#product_form,[data-store^='product-form']) .form-row:has(.form-quantity){display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:12px;margin:0!important}
+:is(.js-product-form,#product_form,[data-store^='product-form']) .form-row:has(.form-quantity)>[class*=col]{padding:0!important;margin:0!important;max-width:none!important;width:auto!important}
+:is(.js-product-form,#product_form,[data-store^='product-form']) .form-row:has(.form-quantity)>[class*=col]:has(.form-quantity){flex:0 0 150px!important}
+:is(.js-product-form,#product_form,[data-store^='product-form']) .form-row:has(.form-quantity)>[class*=col]:not(:has(.form-quantity)){flex:1 1 auto!important;min-width:0}
+:is(.js-product-form,#product_form,[data-store^='product-form']) .form-quantity{display:flex!important;align-items:center;justify-content:space-between;width:100%;height:58px!important;min-height:58px;margin:0!important;padding:0 6px!important;border:2px solid var(--jz)!important;border-radius:999px!important;background:#fff!important;box-shadow:none!important;overflow:hidden}
+:is(.js-product-form,#product_form,[data-store^='product-form']) .form-quantity :is(.form-quantity-icon,.js-quantity-down,.js-quantity-up){display:grid!important;place-items:center;flex:none;width:40px;height:40px;margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;background:transparent!important;color:var(--jz)!important;cursor:pointer;transition:background .2s}
+:is(.js-product-form,#product_form,[data-store^='product-form']) .form-quantity :is(.form-quantity-icon,.js-quantity-down,.js-quantity-up):hover{background:var(--jzp)!important}
+:is(.js-product-form,#product_form,[data-store^='product-form']) .form-quantity :is(.form-quantity-icon,.js-quantity-down,.js-quantity-up) :is(svg,i){color:var(--jz)!important}
+:is(.js-product-form,#product_form,[data-store^='product-form']) .form-quantity input{flex:1 1 auto;width:100%;min-width:0;height:100%!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;text-align:center;font:800 17px var(--fb)!important;color:var(--ink)!important}
 .js-payment-discount-price-product-container,.js-payment-discount-price-cart-container,.cart-secondary-total-container{display:none!important}
 .jp-after{margin-top:22px;min-width:0;max-width:100%;display:grid;gap:14px}
 .jp-note{display:flex;align-items:center;gap:14px;padding:14px 18px;border:1px solid #f2d48a;border-left:5px solid #e8a317;border-radius:14px;background:#fff8e6;color:#5c4308;font-size:15px;line-height:1.4}
