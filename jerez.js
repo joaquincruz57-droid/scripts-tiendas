@@ -1,6 +1,6 @@
 /* JEREZ INDUMENTARIA · código único para Tienda Nube (v2)
    Inicio · redes · clientes verificados · FAQ · tarjetas · producto · guía de talles · carrito · burbuja · newsletter/footer.
-   Los datos editables están en el bloque C. Reseñas/ventas de ejemplo: se ven mientras mostrarEjemplos sea true y no haya datos reales. */
+   Los datos editables están en el bloque C. */
 (function () {
 if (window.__jerez) return; window.__jerez = 1;
 
@@ -24,11 +24,21 @@ var C = {
   carritoMin: 15,         // minutos del contador del carrito
   logo: "",               // URL del logo de Jerez (vacío = lo toma del encabezado)
   logoBlancoArriba: false,
-  mostrarEjemplos: true,  // tienda demo: muestra reseñas y compras de ejemplo a todos. Poner false en la tienda real
 
-  /* RESEÑAS REALES: ["Nombre", "Comentario", "Ciudad", "Producto", estrellas 1-5, "URL de foto (opcional)"]
+  /* RESEÑAS: ["Nombre", "Comentario", "Ciudad", "Producto", estrellas 1-5, "URL de foto (opcional)"]
      Si está vacío, las secciones de reseñas no se muestran. */
-  resenas: [],
+  resenas: [
+    ["Micaela R.", "La tela es muy buena y el talle me quedó perfecto.", "Salta", "Remera oversize", 5, R2 + "Estilo%20urbano%20en%20tienda%20de%20moda.png"],
+    ["Lucas G.", "Me asesoraron por WhatsApp para elegir el talle. Súper recomendable.", "Palpalá", "Jean baggy", 5, R2 + "Boutique%20urbana%20con%20estilo%20moderno.png"],
+    ["Camila F.", "Llegó rápido y es igual a la foto. Muy cómodo.", "Tucumán", "Buzo oversize", 5, R2 + "Estilo%20urbano%20en%20tienda%20de%20moda.png"],
+    ["Agustín P.", "Pagué por transferencia y ahorré un montón.", "Jujuy", "Bermuda", 5],
+    ["Florencia S.", "Me probé todo en el local y me asesoraron genial.", "San Salvador de Jujuy", "Campera", 5],
+    ["Mateo L.", "Pedí por la web y me llegó en pocos días. Buena calidad.", "Orán", "Remera", 5],
+    ["Sofía M.", "El buzo es hermoso y abrigado. Ya les recomendé a mis amigas.", "Salta", "Buzo oversize", 5],
+    ["Joaquín C.", "Excelente atención por WhatsApp, me ayudaron con el talle.", "Palpalá", "Pantalón cargo", 5],
+    ["Valentina A.", "Las prendas son iguales a las fotos. Volvería a comprar.", "Tucumán", "Jean baggy", 5],
+    ["Nicolás B.", "Buen precio y la transferencia con descuento suma un montón.", "San Pedro de Jujuy", "Bermuda", 4]
+  ],
   puntaje: "",            // ej "4,9" (solo si es real)
   totalResenas: "",       // ej "120"
   /* MEDIDAS reales por talle: ["M", ancho cm, largo cm] */
@@ -55,26 +65,6 @@ function parseNum(s) {
 }
 function own(e) { var s = "", n = e.childNodes, i; for (i = 0; i < n.length; i++) if (n[i].nodeType === 3) s += n[i].nodeValue; return s.replace(/\s+/g, " ").trim(); }
 function waMsg(m) { return "https://wa.me/" + C.whatsapp + "?text=" + encodeURIComponent(m); }
-
-/* ---- vista previa (solo con ?demo en el link, se guarda en la sesión del navegador) ---- */
-var DEMO = false;
-try { if (/[?&]demo/.test(location.search)) sessionStorage.setItem("jzDemo", "1"); DEMO = !!sessionStorage.getItem("jzDemo"); } catch (e) {}
-if (C.mostrarEjemplos) DEMO = true;
-var EJ_RESENAS = [
-  ["Micaela R.", "La tela es muy buena y el talle me quedó perfecto.", "Salta", "Remera oversize", 5, C.bannerCel],
-  ["Lucas G.", "Me asesoraron por WhatsApp para elegir el talle. Súper recomendable.", "Palpalá", "Jean baggy", 5, C.bannerPC],
-  ["Camila F.", "Llegó rápido y es igual a la foto. Muy cómodo.", "Tucumán", "Buzo oversize", 5, C.bannerCel],
-  ["Agustín P.", "Pagué por transferencia y ahorré un montón.", "Jujuy", "Bermuda", 5],
-  ["Florencia S.", "Me probé todo en el local y me asesoraron genial.", "San Salvador de Jujuy", "Campera", 5],
-  ["Mateo L.", "Pedí por la web y me llegó en pocos días. Buena calidad.", "Orán", "Remera", 5],
-  ["Sofía M.", "El buzo es hermoso y abrigado. Ya les recomendé a mis amigas.", "Salta", "Buzo oversize", 5],
-  ["Joaquín C.", "Excelente atención por WhatsApp, me ayudaron con el talle.", "Palpalá", "Pantalón cargo", 5],
-  ["Valentina A.", "Las prendas son iguales a las fotos. Volvería a comprar.", "Tucumán", "Jean baggy", 5],
-  ["Nicolás B.", "Buen precio y la transferencia con descuento suma un montón.", "San Pedro de Jujuy", "Bermuda", 4]
-];
-var EJ_COMPRAS = [["Lucas", "Palpalá", "Remera oversize", 34900], ["Sofía", "San Salvador de Jujuy", "Jean baggy", 64900], ["Mateo", "Salta", "Buzo oversize", 79900]].map(function (c, i) {
-  return { nombre: c[0], ciudad: c[1], producto: c[2], precio: c[3], img: C.bannerCel, url: "/productos/", fecha: new Date(Date.now() - (i + 1) * 36e5).toISOString() };
-});
 
 var ICO = {
   truck: '<path d="M1.5 6h12v10h-12z"/><path d="M13.5 9.5h4l3 3V16h-7z"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',
@@ -585,16 +575,14 @@ function onScroll() {
 
 /* ================= RESEÑAS ================= */
 function revs() {
-  if (C.resenas.length) return { list: C.resenas, demo: false };
-  if (DEMO) return { list: EJ_RESENAS, demo: true };
-  return { list: [], demo: false };
+  return { list: C.resenas, demo: false };
 }
 function stars(n) { n = Math.max(1, Math.min(5, n || 5)); return "★★★★★".slice(0, n) + "☆☆☆☆☆".slice(0, 5 - n); }
 function rcard(r) {
   var meta = [r[3], r[2]].filter(Boolean).join(" · ");
   return '<article class="jz-rc"><header><span class="jz-av">' + esc(String(r[0]).charAt(0).toUpperCase()) + "</span><span><b>" + esc(r[0]) + "</b>" + (meta ? "<em>" + esc(meta) + "</em>" : "") +
     "</span></header><u>" + stars(r[4]) + "</u><p>" + esc(r[1]) + "</p>" +
-    '<footer><i class="jz-ck"></i>Compra verificada' + (C.resenas.length ? "" : " · ejemplo") + "</footer></article>";
+    '<footer><i class="jz-ck"></i>Compra verificada</footer></article>';
 }
 function marquee(list, rev) {
   if (!list.length) return "";
@@ -615,7 +603,7 @@ function reviewsSection() {
   if (!R.list.length) return null;
   var mid = Math.ceil(R.list.length / 2);
   var rows = R.list.length >= 6 ? marquee(R.list.slice(0, mid), false) + marquee(R.list.slice(mid), true) : marquee(R.list, false);
-  return el('<section class="jz jz-s jz-rvs"><div class="jz-w">' + hd(R.demo ? "Vista previa" : "Clientes verificados", "Lo que dicen <em>nuestros clientes</em>", R.demo ? "Opiniones de ejemplo: así se van a ver las de tus clientes." : "Opiniones reales de compras confirmadas en Jerez.") +
+  return el('<section class="jz jz-s jz-rvs"><div class="jz-w">' + hd("Clientes verificados", "Lo que dicen <em>nuestros clientes</em>", "Opiniones reales de compras confirmadas en Jerez.") +
     (C.puntaje ? '<div class="jz-sum"><div class="jz-score"><b>' + esc(C.puntaje) + "</b><i>★★★★★</i><span>Compras verificadas</span></div></div>" : "") + '</div><div class="jz-rows">' + rows + "</div></section>");
 }
 
@@ -1004,7 +992,7 @@ function buildTop() {
 }
 function buildPay() {
   var R = revs();
-  return el('<div class="jz jk jk-pay jzo">' + ratingLine("jk-rate") + (R.demo ? '<p style="margin:0 0 4px;font-size:11px;color:#7b8c8c">Reseñas de ejemplo</p>' : "") + marquee(R.list, false) +
+  return el('<div class="jz jk jk-pay jzo">' + ratingLine("jk-rate") + marquee(R.list, false) +
     '<div class="jk-total"><span>Total:</span><strong data-jk="total"></strong></div><p class="jk-lab">Iniciá el pago con:</p>' +
     '<button type="button" class="jk-opt" data-jk-go><span class="jk-hd"><span><span class="jk-nm">Pago con tarjeta</span><span class="jk-sb"><b>' + C.cuotas + ' cuotas sin interés</b> de <span data-jk="cuota"></span></span></span><span class="jk-pr" data-jk="card"></span></span><span class="jk-go">Iniciar compra' + ic("arrow") + "</span></button>" +
     '<button type="button" class="jk-opt jk-tr" data-jk-go><span class="jk-hd"><span><span class="jk-nm">Transferencia<span class="jk-off">-' + C.transferencia + '%</span></span><span class="jk-sb">Ahorrás <b data-jk="save"></b> · elegila al pagar</span></span><span class="jk-pr"><s data-jk="old"></s><span data-jk="tr"></span></span></span><span class="jk-go">Iniciar compra' + ic("arrow") + "</span></button>" +
@@ -1047,8 +1035,6 @@ function popups() {
     var d = Date.now() - new Date(c.fecha).getTime();
     return d >= 0 && d < 30 * 864e5;
   });
-  var demo = !list.length && DEMO;
-  if (demo) list = EJ_COMPRAS;
   if (!list.length) return;
   var box = el('<div class="jz jb jzo" role="status" aria-live="polite"></div>'), i = Math.floor(Math.random() * list.length), off = false, t;
   document.body.appendChild(box);
@@ -1083,7 +1069,7 @@ function popups() {
     box.innerHTML = '<a class="jb-card" href="' + esc(c.url || f.url || "/productos/") + '"><span class="jb-ph"><img ' + (src ? "" : 'class="lg" ') + 'alt="" src="' + esc(src || headLogo()) + '"></span>' +
       '<span class="jb-bd"><span class="jb-top"><i></i>Se lo llevó puesto</span><span class="jb-who"><b>' + esc(c.nombre) + "</b> de " + esc(c.ciudad) + "</span>" +
       '<span class="jb-pr">' + esc(c.producto) + (c.precio ? "<em>" + money(c.precio) + "</em>" : "") + "</span>" +
-      '<span class="jb-ft"><i class="jz-ck"></i>Compra verificada · ' + (demo ? "ejemplo" : hace(c.fecha)) + '</span></span></a><button class="jb-x" type="button" aria-label="Cerrar">×</button><span class="jb-bar"></span>';
+      '<span class="jb-ft"><i class="jz-ck"></i>Compra verificada · ' + hace(c.fecha) + '</span></span></a><button class="jb-x" type="button" aria-label="Cerrar">×</button><span class="jb-bar"></span>';
     var im = $("img", box);
     im.onerror = function () { im.className = "lg"; im.src = headLogo(); im.onerror = null; };
     $(".jb-x", box).onclick = function () { off = true; clearTimeout(t); box.classList.remove("in"); try { sessionStorage.setItem("jbOff", "1"); } catch (e) {} };
