@@ -103,11 +103,27 @@ window.GV = {
        GV.RESENAS esté vacío y GV.MOSTRAR_EJEMPLOS no sea false. Van marcadas como "Ejemplo",
        sin sello de compra verificada. En cuanto cargues reseñas reales, desaparecen solas. */
     if (conEjemplos && !l.length && G.MOSTRAR_EJEMPLOS !== false) {
-      var t = ['Texto de ejemplo: acá va lo que te escribió tu cliente sobre el producto.',
-               'Texto de ejemplo: reemplazalo desde GV.RESENAS con una opinión real.',
-               'Texto de ejemplo: las tarjetas se adaptan al largo del comentario.',
-               'Texto de ejemplo: podés cargar todas las opiniones que quieras.'];
-      for (var i = 0; i < 10; i++) l.push(['Nombre ' + String.fromCharCode(65 + i) + '.', 'Ciudad', 'Producto', t[i % 4], 5, 'demo']);
+      var cepillo = 'Cepillo Eléctrico 9 en 1', masaje = 'Masajeador Cervical';
+      [
+        [cepillo, 'Me facilitó mucho la limpieza del baño.'],
+        [masaje, 'Lo uso a la noche y me resulta muy cómodo.'],
+        [cepillo, 'Llegó bien embalado y es fácil de usar.'],
+        [masaje, 'Me gustó el diseño, ocupa poco lugar.'],
+        [cepillo, 'Los distintos cabezales son muy prácticos.'],
+        [masaje, 'Se lo regalé a mi mamá y le encantó.'],
+        [cepillo, 'Cómodo para limpiar rincones difíciles.'],
+        [masaje, 'La atención por WhatsApp fue rápida.'],
+        [cepillo, 'Buena relación entre precio y calidad.'],
+        [masaje, 'El envío llegó en buen estado.'],
+        [cepillo, 'Lo uso en la cocina todas las semanas.'],
+        [masaje, 'Fácil de guardar y de llevar.'],
+        [cepillo, 'Me ahorra tiempo cuando limpio.'],
+        [masaje, 'Las instrucciones son claras.'],
+        [cepillo, 'La compra fue muy simple.'],
+        [masaje, 'Volvería a comprar en la tienda.']
+      ].forEach(function (e, k) {
+        l.push(['Cliente ' + (k + 1) + ' (ejemplo)', 'Argentina', e[0], 'Ejemplo: ' + e[1], 5, 'demo']);
+      });
     }
     return l;
   };
@@ -695,7 +711,7 @@ window.GV = {
   sec.innerHTML =
     '<div class="gvr-wrap">' +
       '<div class="gvr-head gv-rv"><span class="gvr-tag"><i></i>' + (DEMO ? 'Testimonios' : 'Clientes verificados') + '<i></i></span><br>' +
-        '<h2 class="gvr-title">Lo que dicen <em>nuestros clientes</em></h2>' +
+        '<h2 class="gvr-title">' + (DEMO ? 'Ejemplos de <em>opiniones</em>' : 'Lo que dicen <em>nuestros clientes</em>') + '</h2>' +
         '<p class="gvr-sub">' + (DEMO ? 'Tarjetas de ejemplo: acá van las opiniones de tus clientes.' : 'Opiniones reales de compras en Garvé Home.') + '</p></div>' +
       '<div class="gvr-sum gv-rv" style="--d:.1s"><div class="gvr-score"><b>' + (DEMO ? '5,0' : window.__gvAvg()) + '</b><span class="gvr-st">' + estrellas(5) + '</span><span class="t">' + (DEMO ? 'Ejemplo' : 'Compras verificadas') + '</span></div></div>' +
     '</div>' +
@@ -1479,6 +1495,11 @@ window.GV = {
   if (window.__gvBubble) return;
   var G = window.GV;
   var LISTA = (G.COMPRAS || []);
+  /* Sin ventas cargadas: burbuja de EJEMPLO (solo diseño, rotulada como tal) */
+  var DEMO = !LISTA.length && G.MOSTRAR_EJEMPLOS !== false;
+  if (DEMO) LISTA = [['Cepillo Eléctrico 9 en 1', 65900], ['Masajeador Cervical', 0]].map(function (p) {
+    return { nombre: 'Ejemplo', ciudad: 'Argentina', producto: p[0], precio: p[1], fecha: new Date(Date.now() - 6e4).toISOString() };
+  });
   if (!LISTA.length) return;
   window.__gvBubble = true;
 
@@ -1580,12 +1601,15 @@ window.GV = {
         ib.appendChild(im);
       } else { ib.innerHTML = CASA; }
       wh.textContent = '';
-      wh.appendChild(document.createTextNode(c.nombre + ' de '));
-      var b = document.createElement('b'); b.textContent = c.ciudad; wh.appendChild(b);
-      wh.appendChild(document.createTextNode(' compró'));
+      if (DEMO) { wh.textContent = 'EJEMPLO: así se verá una compra'; }
+      else {
+        wh.appendChild(document.createTextNode(c.nombre + ' de '));
+        var b = document.createElement('b'); b.textContent = c.ciudad; wh.appendChild(b);
+        wh.appendChild(document.createTextNode(' compró'));
+      }
       pd.textContent = c.producto;
       pc.textContent = c.precio ? window.__gvFm(c.precio) : '';
-      tt.textContent = hace(c.fecha) + ' · ' + TIENDA;
+      tt.textContent = DEMO ? 'Ejemplo · no es una venta real' : hace(c.fecha) + ' · ' + TIENDA;
       lk.href = c.url || f.url || '/productos/';
     }
     function mostrar() {
