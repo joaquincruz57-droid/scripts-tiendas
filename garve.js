@@ -27,39 +27,31 @@ window.GV = {
   /* Frases del banner (las 3 líneas que ilumina la lámpara) */
   PALABRAS: ['Tu hogar', 'Más cómodo', 'Más simple'],
 
-  /* ---------- TESTIMONIOS ----------
-     Cargá acá las opiniones REALES de tus clientes (hasta 10 o más).
+  /* ---------- RESEÑAS (inicio · página de producto · carrito) ----------
      Formato: ['Nombre', 'Ciudad', 'Producto comprado', 'Comentario', estrellas (1 a 5)],
-     Si no cargás ninguna, la sección de testimonios y las reseñas de producto/carrito
-     no se muestran (así nunca aparece nada inventado en tu tienda).
-     Ejemplo del formato (borralo y poné los tuyos):
-       ['Nombre A.', 'Ciudad', 'Cepillo Eléctrico 9 en 1', 'Lo que te escribió tu cliente.', 5],
-  */
-  /* Mientras no cargues reseñas reales, el inicio muestra 10 tarjetas de EJEMPLO (marcadas como tales)
-     para que se vea el diseño. Poné false si preferís que la sección no se muestre hasta tener reales. */
-  MOSTRAR_EJEMPLOS: true,
-
+     Para sumar una nueva, copiá una línea, cambiá los datos y no te olvides de la coma
+     al final de la línea anterior. Si dejás la lista vacía, las reseñas no se muestran. */
   RESENAS: [
-    /* Plantilla lista para completar: borrá el "//" de cada línea y reemplazá con la opinión REAL de cada cliente.
-    // ['Nombre 1', 'Ciudad', 'Cepillo Eléctrico 9 en 1', 'Opinión real del cliente 1.', 5],
-    // ['Nombre 2', 'Ciudad', 'Masajeador Cervical', 'Opinión real del cliente 2.', 5],
-    // ['Nombre 3', 'Ciudad', 'Producto', 'Opinión real del cliente 3.', 5],
-    // ['Nombre 4', 'Ciudad', 'Producto', 'Opinión real del cliente 4.', 5],
-    // ['Nombre 5', 'Ciudad', 'Producto', 'Opinión real del cliente 5.', 5],
-    // ['Nombre 6', 'Ciudad', 'Producto', 'Opinión real del cliente 6.', 5],
-    // ['Nombre 7', 'Ciudad', 'Producto', 'Opinión real del cliente 7.', 5],
-    // ['Nombre 8', 'Ciudad', 'Producto', 'Opinión real del cliente 8.', 5],
-    // ['Nombre 9', 'Ciudad', 'Producto', 'Opinión real del cliente 9.', 5],
-    // ['Nombre 10', 'Ciudad', 'Producto', 'Opinión real del cliente 10.', 5]
-    */
+    ['Gimena',     'Tucumán',      'Cepillo Eléctrico 9 en 1', 'Me encantó, me sirve para todo.', 5],
+    ['Sofia',      'Salta',        'Cepillo Eléctrico 9 en 1', 'Me facilitó todo, me encanta.', 5],
+    ['Maria Jose', 'Buenos Aires', 'Masajeador Cervical',      'Lo llevo siempre porque me super relaja.', 5],
+    ['Mercedes',   'Santa Fe',     'Masajeador Cervical',      'Súper bueno y de calidad.', 5],
+    ['Jose',       'Formosa',      'Cepillo Eléctrico 9 en 1', 'Se lo regalé a mi esposa y le encantó.', 5]
   ],
 
   /* ---------- BURBUJA DE COMPRAS RECIENTES ----------
-     Cargá ventas REALES. Si queda vacío, la burbuja no se muestra.
-     Formato: { nombre:'Ana', ciudad:'Salta', producto:'Cepillo Electrico 9 en 1', precio:65900, fecha:'2026-12-14T15:30:00-03:00' }
-     (el nombre del producto tiene que ser igual al de la tienda para que tome la foto y el link solo).
-     Las compras de más de 30 días no se muestran. */
+     Ventas REALES. Si queda vacío, la burbuja no se muestra.
+     Formato: { nombre:'Ana', ciudad:'Salta', producto:'Cepillo Eléctrico 9 en 1', precio:65900, fecha:'2026-12-14' }
+     - fecha: 'AAAA-MM-DD' (muestra "hoy", "ayer" o "hace X días")
+              o con hora 'AAAA-MM-DDTHH:MM:00-03:00' (muestra "hace X min/horas")
+     - el nombre del producto tiene que ser igual (o muy parecido) al de la tienda
+       para que tome la foto y el link solo.
+     Las compras de más de 30 días no se muestran: actualizá la lista cada tanto. */
   COMPRAS: [
+    { nombre: 'Sofia',      ciudad: 'Salta',        producto: 'Cepillo Eléctrico 9 en 1', precio: 125900, fecha: '2026-12-14' },
+    { nombre: 'Brenda',     ciudad: 'Jujuy',        producto: 'Masajeador Cervical',      precio: 122900, fecha: '2026-12-14' },
+    { nombre: 'Nadia',      ciudad: 'Buenos Aires', producto: 'Cepillo Eléctrico 9 en 1', precio: 189900, fecha: '2026-12-13' },
+    { nombre: 'Maria Jose', ciudad: 'Córdoba',      producto: 'Masajeador Cervical',      precio: 65900,  fecha: '2026-12-13' }
   ]
 };
 
@@ -97,35 +89,9 @@ window.GV = {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   };
-  window.__gvRS = function (conEjemplos) {
-    var l = (G.RESENAS || []).filter(function (r) { return r && r[0] && r[3]; });
-    /* Tarjetas de EJEMPLO: se muestran solo en la sección de testimonios del inicio, mientras
-       GV.RESENAS esté vacío y GV.MOSTRAR_EJEMPLOS no sea false. Van marcadas como "Ejemplo",
-       sin sello de compra verificada. En cuanto cargues reseñas reales, desaparecen solas. */
-    if (conEjemplos && !l.length && G.MOSTRAR_EJEMPLOS !== false) {
-      var cepillo = 'Cepillo Eléctrico 9 en 1', masaje = 'Masajeador Cervical';
-      [
-        [cepillo, 'Me facilitó mucho la limpieza del baño.'],
-        [masaje, 'Lo uso a la noche y me resulta muy cómodo.'],
-        [cepillo, 'Llegó bien embalado y es fácil de usar.'],
-        [masaje, 'Me gustó el diseño, ocupa poco lugar.'],
-        [cepillo, 'Los distintos cabezales son muy prácticos.'],
-        [masaje, 'Se lo regalé a mi mamá y le encantó.'],
-        [cepillo, 'Cómodo para limpiar rincones difíciles.'],
-        [masaje, 'La atención por WhatsApp fue rápida.'],
-        [cepillo, 'Buena relación entre precio y calidad.'],
-        [masaje, 'El envío llegó en buen estado.'],
-        [cepillo, 'Lo uso en la cocina todas las semanas.'],
-        [masaje, 'Fácil de guardar y de llevar.'],
-        [cepillo, 'Me ahorra tiempo cuando limpio.'],
-        [masaje, 'Las instrucciones son claras.'],
-        [cepillo, 'La compra fue muy simple.'],
-        [masaje, 'Volvería a comprar en la tienda.']
-      ].forEach(function (e, k) {
-        l.push(['Cliente ' + (k + 1) + ' (ejemplo)', 'Argentina', e[0], 'Ejemplo: ' + e[1], 5, 'demo']);
-      });
-    }
-    return l;
+  /* Reseñas cargadas en GV.RESENAS (las únicas que se muestran en toda la tienda) */
+  window.__gvRS = function () {
+    return (G.RESENAS || []).filter(function (r) { return r && r[0] && r[3]; });
   };
   window.__gvAvg = function () {
     var l = window.__gvRS();
@@ -622,11 +588,10 @@ window.GV = {
 (function () {
   if (window.__gvResenas || document.getElementById('gvResenas')) return;
   if (!window.__gvHome) return;
-  var RS = window.__gvRS(true);
+  var RS = window.__gvRS();
   if (!RS.length) return;
   window.__gvResenas = true;
   var E = window.__gvEsc;
-  var DEMO = RS[0][5] === 'demo';
 
   var css = `
 .gvr{position:relative;overflow:hidden;background:#fff;padding:66px 0 70px;font-family:"Poppins",-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
@@ -686,7 +651,7 @@ window.GV = {
       '<span class="gvr-who"><strong>' + E(r[0]) + '</strong><em>' + E(r[1] || '') + '</em></span></div>' +
       '<span class="gvr-st">' + estrellas(n) + '</span>' +
       '<p class="gvr-tx">“' + E(r[3]) + '”</p>' +
-      '<div class="gvr-ft"><span class="gvr-pr">' + E(r[2] || '') + '</span>' + (r[5] === 'demo' ? '<span class="gvr-ok">EJEMPLO</span>' : '<span class="gvr-ok">' + OK + 'Compra verificada</span>') + '</div></article>';
+      '<div class="gvr-ft"><span class="gvr-pr">' + E(r[2] || '') + '</span><span class="gvr-ok">' + OK + 'Compra verificada</span></div></article>';
   }
   function repetir(l) {
     var out = l.slice();
@@ -710,10 +675,10 @@ window.GV = {
   sec.setAttribute('aria-label', 'Testimonios de clientes');
   sec.innerHTML =
     '<div class="gvr-wrap">' +
-      '<div class="gvr-head gv-rv"><span class="gvr-tag"><i></i>' + (DEMO ? 'Testimonios' : 'Clientes verificados') + '<i></i></span><br>' +
-        '<h2 class="gvr-title">' + (DEMO ? 'Ejemplos de <em>opiniones</em>' : 'Lo que dicen <em>nuestros clientes</em>') + '</h2>' +
-        '<p class="gvr-sub">' + (DEMO ? 'Tarjetas de ejemplo: acá van las opiniones de tus clientes.' : 'Opiniones reales de compras en Garvé Home.') + '</p></div>' +
-      '<div class="gvr-sum gv-rv" style="--d:.1s"><div class="gvr-score"><b>' + (DEMO ? '5,0' : window.__gvAvg()) + '</b><span class="gvr-st">' + estrellas(5) + '</span><span class="t">' + (DEMO ? 'Ejemplo' : 'Compras verificadas') + '</span></div></div>' +
+      '<div class="gvr-head gv-rv"><span class="gvr-tag"><i></i>Clientes verificados<i></i></span><br>' +
+        '<h2 class="gvr-title">Lo que dicen <em>nuestros clientes</em></h2>' +
+        '<p class="gvr-sub">Opiniones reales de compras en Garvé Home.</p></div>' +
+      '<div class="gvr-sum gv-rv" style="--d:.1s"><div class="gvr-score"><b>' + window.__gvAvg() + '</b><span class="gvr-st">' + estrellas(5) + '</span><span class="t">Compras verificadas</span></div></div>' +
     '</div>' +
     '<div class="gvr-rows gv-rv" style="--d:.15s">' + filas + '</div>';
 
@@ -1098,7 +1063,7 @@ window.GV = {
 /* ====== PÁGINA DE PRODUCTO · Garvé Home ======
    Solo en páginas de producto (/productos/...). Agrega:
    precio grande + tarjeta "Mejor precio" por transferencia, cuotas sin interés,
-   barra de envío gratis, reseñas (si cargaste), medios de pago, confianza,
+   barra de envío gratis, reseñas (las de GV.RESENAS), medios de pago, confianza,
    ayuda por WhatsApp, preguntas y, en celular, una barra fija abajo con "Comprar". */
 (function () {
   if (window.__gvProdPage) return;
@@ -1293,7 +1258,7 @@ window.GV = {
     var RS = window.__gvRS(), revHTML = '', revBlock = '';
     RS.forEach(function (rv) {
       var n = Math.max(1, Math.min(5, rv[4] || 5));
-      revHTML += '<div class="gvp-rc"><i>' + '★★★★★'.slice(0, n) + '</i><p>' + E(rv[3]) + '</p><b>' + E(rv[0]) + '</b></div>';
+      revHTML += '<div class="gvp-rc"><i>' + '★★★★★'.slice(0, n) + '</i><p>“' + E(rv[3]) + '”</p><b>' + E(rv[0]) + '</b></div>';
     });
     if (RS.length) {
       var rep = revHTML;
@@ -1495,21 +1460,23 @@ window.GV = {
   if (window.__gvBubble) return;
   var G = window.GV;
   var LISTA = (G.COMPRAS || []);
-  /* Sin ventas cargadas: burbuja de EJEMPLO (solo diseño, rotulada como tal) */
-  var DEMO = !LISTA.length && G.MOSTRAR_EJEMPLOS !== false;
-  if (DEMO) LISTA = [['Cepillo Eléctrico 9 en 1', 65900], ['Masajeador Cervical', 0]].map(function (p) {
-    return { nombre: 'Ejemplo', ciudad: 'Argentina', producto: p[0], precio: p[1], fecha: new Date(Date.now() - 6e4).toISOString() };
-  });
   if (!LISTA.length) return;
   window.__gvBubble = true;
 
   var TIENDA = 'Garvé Home', MAX_DIAS = 30, PRIMERA = 6000, VISIBLE = 6500, ESPERA_MIN = 9000, ESPERA_MAX = 15000;
   try { if (sessionStorage.getItem('gvuOff') === '1') return; } catch (e) {}
 
+  /* Fecha 'AAAA-MM-DD' (solo día) o fecha con hora */
+  var SOLO_DIA = /^\d{4}-\d{2}-\d{2}$/;
+  function aMs(f) {
+    f = String(f);
+    return SOLO_DIA.test(f) ? new Date(f + 'T00:00:00-03:00').getTime() : new Date(f).getTime();
+  }
+
   var ahora = Date.now();
   var LS = LISTA.filter(function (c) {
     if (!c.nombre || !c.ciudad || !c.producto || !c.fecha) return false;
-    var t = new Date(c.fecha).getTime();
+    var t = aMs(c.fecha);
     return t && t <= ahora && ahora - t <= MAX_DIAS * 864e5;
   });
   if (!LS.length) return;
@@ -1548,6 +1515,14 @@ window.GV = {
   var CASA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/></svg>';
 
   function hace(f) {
+    f = String(f);
+    if (SOLO_DIA.test(f)) {
+      var hoy = new Date(Date.now() - 3 * 36e5).toISOString().slice(0, 10); /* día actual en Argentina */
+      var dd = Math.round((Date.parse(hoy) - Date.parse(f)) / 864e5);
+      if (dd <= 0) return 'hoy';
+      if (dd === 1) return 'ayer';
+      return 'hace ' + dd + ' días';
+    }
     var m = Math.max(1, Math.round((Date.now() - new Date(f).getTime()) / 6e4));
     if (m < 60) return 'hace ' + m + ' min';
     var h = Math.round(m / 60);
@@ -1555,11 +1530,16 @@ window.GV = {
     var d = Math.round(h / 24);
     return 'hace ' + d + (d === 1 ? ' día' : ' días');
   }
+  function norm(s) {
+    return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
+  }
   function buscar(nombre) {
-    var its = document.querySelectorAll('.js-item-product'), k = nombre.trim().toLowerCase();
+    var its = document.querySelectorAll('.js-item-product'), k = norm(nombre);
+    if (!k) return { img: '', url: '' };
     for (var i = 0; i < its.length; i++) {
       var e = its[i].querySelector('.item-name');
-      if (e && e.textContent.trim().toLowerCase() === k) {
+      var n = e ? norm(e.textContent) : '';
+      if (n && (n === k || n.indexOf(k) > -1 || k.indexOf(n) > -1)) {
         var im = its[i].querySelector('img'), a = its[i].querySelector('a[href]'), src = '';
         if (im) {
           src = im.getAttribute('data-src') || '';
@@ -1601,15 +1581,12 @@ window.GV = {
         ib.appendChild(im);
       } else { ib.innerHTML = CASA; }
       wh.textContent = '';
-      if (DEMO) { wh.textContent = 'EJEMPLO: así se verá una compra'; }
-      else {
-        wh.appendChild(document.createTextNode(c.nombre + ' de '));
-        var b = document.createElement('b'); b.textContent = c.ciudad; wh.appendChild(b);
-        wh.appendChild(document.createTextNode(' compró'));
-      }
+      wh.appendChild(document.createTextNode(c.nombre + ' de '));
+      var b = document.createElement('b'); b.textContent = c.ciudad; wh.appendChild(b);
+      wh.appendChild(document.createTextNode(' compró'));
       pd.textContent = c.producto;
       pc.textContent = c.precio ? window.__gvFm(c.precio) : '';
-      tt.textContent = DEMO ? 'Ejemplo · no es una venta real' : hace(c.fecha) + ' · ' + TIENDA;
+      tt.textContent = hace(c.fecha) + ' · ' + TIENDA;
       lk.href = c.url || f.url || '/productos/';
     }
     function mostrar() {
@@ -1643,7 +1620,7 @@ window.GV = {
    Mejora el carrito lateral (en todas las páginas):
    - Contador "Tu carrito se guarda por"
    - Aviso de ENVÍO GRATIS a todo el país
-   - Reseñas en carrusel (si cargaste)
+   - Reseñas en carrusel (las de GV.RESENAS)
    - Total + "Iniciá el pago con:" (tarjeta / transferencia) + logos de tarjetas
    Si no puede leer el total del carrito, no toca nada. */
 (function () {
