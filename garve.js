@@ -2,7 +2,7 @@
    GARVÉ HOME · Tienda Nube · SCRIPT ÚNICO
    Pegalo/subilo completo. Todo lo editable está en el bloque GV de acá abajo.
    Secciones: barra de anuncios · banner lámpara · productos destacados (tarjetas)
-   · redes · testimonios · preguntas frecuentes · newsletter · página de producto
+   · redes · testimonios · preguntas frecuentes · newsletter (el nativo, rediseñado) · página de producto
    · carrito · burbuja de compras · sello de diseño.
    ===================================================================== */
 
@@ -263,10 +263,16 @@ window.GV = {
 .gvb .r1{left:7%;top:24%}.gvb .r2{right:8%;top:30%;animation-delay:-2s}.gvb .r3{left:13%;top:58%;animation-delay:-4s}.gvb .r4{right:12%;top:63%;animation-delay:-1s}
 @keyframes gvbFl{0%,100%{transform:translateY(0) rotate(-7deg)}50%{transform:translateY(-18px) rotate(7deg)}}
 @media(max-width:767px){
-  .gvb .shade{left:-50px;width:100px;height:52px}
-  .gvb .beam{left:-200px;width:400px}
-  .gvb .body{padding-top:200px}
-  .gvb .r1{left:3%;top:20%}.gvb .r2{right:3%;top:24%}.gvb .r3{left:2%;top:36%}.gvb .r4{right:2%;top:40%}
+  .gvb{min-height:0}
+  .gvb .shade{left:-42px;width:84px;height:44px}
+  .gvb .beam{left:-170px;width:340px}
+  .gvb .body{justify-content:flex-start;padding:128px 5% 34px}
+  .gvb .words{margin:1.6rem 0 1.4rem}
+  .gvb .words a{font-size:clamp(1.5rem,8vw,2.2rem)}
+  .gvb .tg{margin-top:.8rem}
+  .gvb .chips{margin-bottom:1.4rem}
+  .gvb .ropa{width:48px;padding:8px}
+  .gvb .r1{left:4%;top:9%}.gvb .r2{right:4%;top:11%}.gvb .r3{left:3%;top:30%}.gvb .r4{right:3%;top:33%}
   .gvb .chip{font-size:.66rem;padding:.55rem .85rem}
   .gvb .gb{width:100%;max-width:20rem;min-width:0;padding:1.05rem 1.4rem;font-size:.76rem}
 }
@@ -317,13 +323,14 @@ window.GV = {
     var n = ws.length;
     if (!n) return;
     var h = sec.offsetHeight, top = sec.getBoundingClientRect().top,
-        y = Math.min(h * .2, 170) + P * 40,
+        mob = W.innerWidth < 768, off = mob ? 46 : 62,
+        y = mob ? 30 + P * 22 : Math.min(h * .2, 170) + P * 40,
         mid = [].map.call(ws, function (a) { var r = a.getBoundingClientRect(); return r.top - top + r.height / 2; }),
         from = mid[0] + 10, end = from + P * (mid[n - 1] + 60 - from);
     cord.style.height = y + 'px';
     sh.style.top = y + 'px';
-    bm.style.top = (y + 62) + 'px';
-    bm.style.height = Math.max(0, end - y - 62) + 'px';
+    bm.style.top = (y + off) + 'px';
+    bm.style.height = Math.max(0, end - y - off) + 'px';
     [].forEach.call(ws, function (a, i) { a.classList.toggle('on', end >= mid[i]); });
   }
   function ask() { if (!tick) tick = requestAnimationFrame(light); }
@@ -788,149 +795,107 @@ window.GV = {
 })();
 
 
-/* ====== NEWSLETTER MEJORADO · Garvé Home ======
-   Reemplaza visualmente el newsletter que ya trae la tienda. Por debajo usa el formulario ORIGINAL
-   de Tienda Nube (queda oculto pero activo), así los mails siguen cargándose en tu lista de siempre.
-   Última sección del inicio, justo antes del pie de página. */
+/* ====== NEWSLETTER · Garvé Home ======
+   Rediseña el newsletter NATIVO de Tienda Nube (el que ya está en el pie de página).
+   No crea uno nuevo: usa el mismo formulario, así los mails se siguen cargando en tu lista de siempre.
+   Se ve en todas las páginas. Para cambiar los textos, editá TEXTOS acá abajo. */
 (function () {
-  if (window.__gvNews || document.getElementById('gvNews')) return;
-  if (!window.__gvHome) return;
+  if (window.__gvNews) return;
   window.__gvNews = true;
   var D = document;
 
+  var TEXTOS = {
+    etiqueta: 'Newsletter',
+    titulo: 'Enterate <em>primero</em> de todo',
+    bajada: 'Sumate y recibí novedades, ofertas y buenas ideas para tu hogar directo en tu mail.',
+    placeholder: 'Tu mejor email',
+    boton: 'Quiero sumarme',
+    nota: 'Sin spam. Solo lo que vale la pena.'
+  };
+
   var css = `
-.gvn{position:relative;overflow:hidden;background:#fff;padding:56px 0 64px;font-family:"Poppins",-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
-.gvn *{box-sizing:border-box;margin:0;padding:0}
-.gvn-wrap{max-width:1100px;margin:0 auto;padding:0 4.4%}
-.gvn-card{position:relative;overflow:hidden;isolation:isolate;display:grid;grid-template-columns:auto 1fr 1.05fr;gap:34px;align-items:center;padding:46px 48px;border-radius:30px;color:#fff;
-  background:radial-gradient(70% 120% at 100% 0%,#6b7c5a 0%,transparent 60%),linear-gradient(135deg,#4f5e44 0%,#2e3828 100%);box-shadow:0 26px 54px rgba(46,56,40,.32)}
-.gvn-card::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(rgba(200,210,181,.18) 1.2px,transparent 1.3px);background-size:22px 22px;-webkit-mask-image:linear-gradient(90deg,#000,transparent 70%);mask-image:linear-gradient(90deg,#000,transparent 70%)}
-.gvn-ic{width:92px;height:92px;border-radius:50%;display:grid;place-items:center;background:rgba(244,227,166,.14);border:1px solid rgba(244,227,166,.5);color:#f4e3a6;animation:gvnBob 4s ease-in-out infinite}
-.gvn-ic svg{width:42px;height:42px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.newsletter-footer{background:#fff!important;padding:56px 4.4% 64px!important;margin:0!important;border:0!important;font-family:"Poppins",-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+.newsletter-footer *{box-sizing:border-box}
+.newsletter-footer .js-newsletter{position:relative;overflow:hidden!important;isolation:isolate;width:100%!important;max-width:1100px!important;margin:0 auto!important;padding:46px 48px!important;border-radius:30px;color:#fff;
+  background:radial-gradient(70% 120% at 100% 0%,#6b7c5a 0%,transparent 60%),linear-gradient(135deg,#4f5e44 0%,#2e3828 100%)!important;box-shadow:0 26px 54px rgba(46,56,40,.32)}
+.newsletter-footer .js-newsletter::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(rgba(200,210,181,.18) 1.2px,transparent 1.3px);background-size:22px 22px;-webkit-mask-image:linear-gradient(90deg,#000,transparent 70%);mask-image:linear-gradient(90deg,#000,transparent 70%)}
+.newsletter-footer .js-newsletter>.row{display:grid!important;grid-template-columns:auto 1fr 1.05fr;grid-template-areas:"ic ti fo" "ic tx fo";column-gap:34px;row-gap:0;align-items:center;margin:0!important;text-align:left!important}
+.newsletter-footer .js-newsletter>.row::before{content:"";grid-area:ic;width:92px;height:92px;border-radius:50%;background-color:rgba(244,227,166,.14);border:1px solid rgba(244,227,166,.5);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f4e3a6' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='14' rx='2.5'/%3E%3Cpath d='M3.5 7l8.5 6 8.5-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:center;background-size:42px;animation:gvnBob 4s ease-in-out infinite}
 @keyframes gvnBob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-6px) rotate(4deg)}}
-.gvn-tag{display:inline-block;font-size:.66rem;font-weight:700;letter-spacing:.28em;text-transform:uppercase;color:#c8d2b5;margin-bottom:10px}
-.gvn-tx h2{font-family:"Fraunces",Georgia,serif;font-weight:700;font-size:clamp(1.8rem,3.4vw,2.6rem);line-height:1.08;letter-spacing:-.01em}
-.gvn-tx h2 em{font-style:italic;color:#f4e3a6}
-.gvn-tx p{margin-top:10px;font-size:.95rem;line-height:1.55;color:rgba(255,255,255,.8);max-width:26rem}
-.gvn-row{display:flex;gap:10px;padding:7px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(200,210,181,.4)}
-.gvn-row input{flex:1;min-width:0;height:52px;padding:0 22px;border:0;border-radius:999px;background:#fff;font-family:inherit;font-size:.95rem;color:#1d241a;outline:none}
-.gvn-row input::placeholder{color:#8b967f}
-.gvn-row input:focus{box-shadow:0 0 0 3px rgba(244,227,166,.55)}
-.gvn-row button{flex:none;height:52px;padding:0 26px;border:0;border-radius:999px;background:#f4e3a6;color:#2e3828;font-family:inherit;font-size:.74rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;transition:transform .25s,background .25s,opacity .25s}
-.gvn-row button:hover{transform:translateY(-2px);background:#fff}
-.gvn-row button:disabled{opacity:.6;cursor:wait;transform:none}
-.gvn-msg{min-height:22px;margin-top:12px;padding-left:18px;font-size:.86rem;font-weight:600;color:#f4e3a6}
-.gvn-msg.err{color:#ffc9b8}
-.gvn-note{display:block;padding-left:18px;font-size:.74rem;color:rgba(255,255,255,.6)}
-.gvn-off{position:absolute!important;left:-9999px!important;top:auto!important;width:1px!important;height:1px!important;overflow:hidden!important;opacity:0!important;pointer-events:none!important}
+.newsletter-footer .js-newsletter>.row>.col-md,.newsletter-footer .js-newsletter>.row>form{width:auto!important;max-width:none!important;flex:none!important;margin:0!important;padding:0!important}
+.newsletter-footer .js-newsletter>.row>.col-md:nth-of-type(1){grid-area:ti;align-self:end}
+.newsletter-footer .js-newsletter>.row>.col-md:nth-of-type(2){grid-area:tx;align-self:start}
+.newsletter-footer .js-newsletter>.row>form{grid-area:fo;min-width:0}
+.newsletter-footer .h1-md,.newsletter-footer .h2{margin:0!important;font-family:"Fraunces",Georgia,serif!important;font-weight:700!important;font-size:clamp(1.8rem,3.4vw,2.6rem)!important;line-height:1.08!important;letter-spacing:-.01em;color:#fff!important;text-transform:none!important}
+.newsletter-footer .h2 em{font-style:italic;color:#f4e3a6}
+.newsletter-footer .gvn-tag{display:block;margin-bottom:10px;font-family:"Poppins",sans-serif;font-size:.66rem;font-weight:700;letter-spacing:.28em;text-transform:uppercase;color:#c8d2b5}
+.newsletter-footer .font-small{max-width:26rem;margin:10px 0 0!important;font-size:.95rem!important;line-height:1.55;color:rgba(255,255,255,.8)!important}
+.newsletter-footer .newsletter-form{display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:10px;margin:0!important;padding:7px!important;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(200,210,181,.4)}
+.newsletter-footer .newsletter-form>.col-md,.newsletter-footer .newsletter-form>.col-md-auto{width:auto!important;max-width:none!important;margin:0!important;padding:0!important}
+.newsletter-footer .newsletter-form>.col-md{flex:1 1 auto!important;min-width:0}
+.newsletter-footer .newsletter-form>.col-md-auto{flex:none!important}
+.newsletter-footer .form-group{margin:0!important}
+.newsletter-footer input[type=email]{display:block;width:100%!important;height:52px!important;padding:0 22px!important;border:0!important;border-radius:999px!important;background:#fff!important;font-family:inherit;font-size:.95rem!important;color:#1d241a!important;box-shadow:none!important;outline:none}
+.newsletter-footer input[type=email]::placeholder{color:#8b967f;opacity:1}
+.newsletter-footer input[type=email]:focus{box-shadow:0 0 0 3px rgba(244,227,166,.55)!important}
+.newsletter-footer input[type=submit]{display:block;height:52px!important;padding:0 26px!important;border:0!important;border-radius:999px!important;background:#f4e3a6!important;color:#2e3828!important;font-family:inherit;font-size:.74rem!important;font-weight:800!important;letter-spacing:.14em;text-transform:uppercase;text-decoration:none!important;white-space:nowrap;cursor:pointer;transition:transform .25s,background .25s}
+.newsletter-footer input[type=submit]:hover{transform:translateY(-2px);background:#fff!important}
+.newsletter-footer form::after{content:"Sin spam. Solo lo que vale la pena.";display:block;margin-top:12px;padding-left:18px;font-size:.74rem;color:rgba(255,255,255,.6)}
+.newsletter-footer .alert{margin:12px 0 0!important;padding:0 0 0 18px!important;border:0!important;background:transparent!important;font-size:.86rem;font-weight:600;color:#f4e3a6!important}
+.newsletter-footer .alert-danger{color:#ffc9b8!important}
 @media(max-width:900px){
-  .gvn-card{grid-template-columns:1fr;gap:20px;padding:34px 24px 28px;text-align:center;justify-items:center}
-  .gvn-ic{width:72px;height:72px}.gvn-ic svg{width:32px;height:32px}
-  .gvn-tx p{margin-left:auto;margin-right:auto}.gvn-f{width:100%}
+  .newsletter-footer .js-newsletter{padding:34px 24px 28px!important}
+  .newsletter-footer .js-newsletter>.row{grid-template-columns:1fr;grid-template-areas:"ic" "ti" "tx" "fo";row-gap:0;justify-items:center;text-align:center!important}
+  .newsletter-footer .js-newsletter>.row::before{width:72px;height:72px;background-size:32px;margin-bottom:18px}
+  .newsletter-footer .js-newsletter>.row>.col-md:nth-of-type(1){align-self:auto}
+  .newsletter-footer .font-small{margin:10px auto 0!important}
+  .newsletter-footer .js-newsletter>.row>form{width:100%!important;margin-top:20px!important}
+  .newsletter-footer form::after{padding-left:0;text-align:center}
+  .newsletter-footer .alert{padding-left:0!important;text-align:center}
 }
 @media(max-width:560px){
-  .gvn{padding:36px 0 42px}.gvn-card{border-radius:24px}
-  .gvn-row{flex-direction:column;border-radius:22px;padding:8px}.gvn-row input,.gvn-row button{width:100%}
-  .gvn-msg,.gvn-note{padding-left:0}
+  .newsletter-footer{padding:36px 5% 42px!important}
+  .newsletter-footer .js-newsletter{border-radius:24px}
+  .newsletter-footer .newsletter-form{flex-direction:column!important;border-radius:22px;padding:8px!important;gap:8px}
+  .newsletter-footer .newsletter-form>.col-md,.newsletter-footer .newsletter-form>.col-md-auto{width:100%!important;flex:none!important}
+  .newsletter-footer input[type=submit]{width:100%}
 }
-@media(prefers-reduced-motion:reduce){.gvn-ic{animation:none}}`;
+@media(prefers-reduced-motion:reduce){.newsletter-footer .js-newsletter>.row::before{animation:none}}`;
 
-  var ENV = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>';
+  function ajustar() {
+    var w = D.querySelector('.newsletter-footer');
+    if (!w) return false;
+    if (w.__gvDone) return true;
+    w.__gvDone = true;
 
-  var sec = D.createElement('section');
-  sec.className = 'gvn';
-  sec.id = 'gvNews';
-  sec.setAttribute('aria-label', 'Newsletter');
-  sec.innerHTML =
-    '<div class="gvn-wrap"><div class="gvn-card gv-rv">' +
-      '<div class="gvn-ic">' + ENV + '</div>' +
-      '<div class="gvn-tx"><span class="gvn-tag">Newsletter</span><h2>Enterate <em>primero</em> de todo</h2>' +
-        '<p>Sumate y recibí novedades, ofertas y buenas ideas para tu hogar directo en tu mail.</p></div>' +
-      '<form class="gvn-f" novalidate>' +
-        '<div class="gvn-row"><input type="email" name="gv_email" placeholder="Tu mejor email" autocomplete="email" aria-label="Tu email" required>' +
-        '<button type="submit">Quiero sumarme</button></div>' +
-        '<p class="gvn-msg" role="status" aria-live="polite"></p>' +
-        '<small class="gvn-note">Sin spam. Solo lo que vale la pena.</small>' +
-      '</form>' +
-    '</div></div>';
+    /* por si quedó de una versión anterior */
+    [].forEach.call(D.querySelectorAll('.gvn-off'), function (e) { e.classList.remove('gvn-off'); });
 
-  var st = D.createElement('style');
-  st.id = 'gvnStyles';
-  st.textContent = css;
-  D.head.appendChild(st);
-
-  var form = sec.querySelector('.gvn-f'), inp = form.querySelector('input'), btn = form.querySelector('button'), msg = form.querySelector('.gvn-msg');
-  function say(t, err) { msg.textContent = t; msg.className = 'gvn-msg' + (err ? ' err' : ''); }
-  function done(ok, t) {
-    btn.disabled = false;
-    say(t, !ok);
-    if (ok) inp.value = '';
+    var ti = w.querySelector('.h1-md, .h2');
+    if (ti) ti.innerHTML = '<span class="gvn-tag">' + TEXTOS.etiqueta + '</span>' + TEXTOS.titulo;
+    var tx = w.querySelector('.font-small');
+    if (tx) tx.textContent = TEXTOS.bajada;
+    var em = w.querySelector('input[type=email]');
+    if (em) em.setAttribute('placeholder', TEXTOS.placeholder);
+    var sb = w.querySelector('input[type=submit]');
+    if (sb) sb.value = TEXTOS.boton;
+    return true;
   }
 
-  /* ---------- Formulario original de la tienda ---------- */
-  function nativo() {
-    var l = D.querySelectorAll('form[action*="newsletter"],form.js-newsletter-form,form.js-newsletter,.js-newsletter form,.section-newsletter form,[data-store*="newsletter"] form');
-    for (var i = 0; i < l.length; i++) if (!sec.contains(l[i])) return l[i];
-    return null;
-  }
-  function ocultar() {
-    var f = nativo();
-    if (!f || f.__gvOff) return;
-    f.__gvOff = true;
-    var w = f.closest('.section-newsletter,.js-newsletter-section,.newsletter-section,[data-store*="newsletter"]');
-    if (!w) {
-      var p = f.parentElement;
-      if (p && !p.matches('footer,main,body,#content,.js-content') && p.querySelectorAll('form').length === 1 && (p.textContent || '').length < 300) w = p;
+  function init() {
+    if (!D.getElementById('gvnStyles')) {
+      var st = D.createElement('style');
+      st.id = 'gvnStyles';
+      st.textContent = css.replace('Sin spam. Solo lo que vale la pena.', TEXTOS.nota);
+      D.head.appendChild(st);
     }
-    (w || f).classList.add('gvn-off');
-  }
-  function setVal(el, v) {
-    var s = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
-    s.call(el, v);
-    el.dispatchEvent(new Event('input', { bubbles: true }));
-    el.dispatchEvent(new Event('change', { bubbles: true }));
-  }
-
-  form.addEventListener('submit', function (e) {
-    e.preventDefault();
-    var v = inp.value.trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { say('Ingresá un email válido.', true); inp.focus(); return; }
-    btn.disabled = true;
-    say('Enviando…', false);
-    var nf = nativo(), ni = nf && nf.querySelector('input[type=email],input[name=email]');
-
-    if (nf && ni) {
-      var fin = false, to, mo;
-      var cierre = function (ok, t) { if (fin) return; fin = true; clearTimeout(to); if (mo) mo.disconnect(); done(ok, t); };
-      var revisar = function () {
-        var box = nf.parentElement || nf, a = box.querySelectorAll('.alert,.js-newsletter-success,.js-newsletter-error,[class*="success"],[class*="danger"],[class*="error"]');
-        for (var i = 0; i < a.length; i++) {
-          var c = String(a[i].className);
-          if (/danger|error/i.test(c) && (a[i].textContent || '').trim()) { cierre(false, 'No pudimos cargar tu email. Probá de nuevo.'); return; }
-          if (/success/i.test(c) && (a[i].textContent || '').trim()) { cierre(true, '¡Listo! Ya estás en la lista. Gracias por sumarte 💚'); return; }
-        }
-      };
-      if ('MutationObserver' in window) { mo = new MutationObserver(revisar); mo.observe(nf.parentElement || nf, { childList: true, subtree: true, attributes: true, characterData: true }); }
-      to = setTimeout(function () { revisar(); cierre(true, '¡Listo! Ya estás en la lista. Gracias por sumarte 💚'); }, 3500);
-      setVal(ni, v);
-      var nb = nf.querySelector('[type=submit],button');
-      try { if (nb) nb.click(); else if (nf.requestSubmit) nf.requestSubmit(); else nf.submit(); }
-      catch (x) { try { nf.submit(); } catch (y) { cierre(false, 'No pudimos cargar tu email. Probá de nuevo.'); } }
-      return;
+    if (!ajustar()) {
+      var n = 0, t = setInterval(function () { if (ajustar() || ++n > 40) clearInterval(t); }, 300);
     }
-
-    /* Si el tema no trae formulario de newsletter, se intenta enviar directo a Tienda Nube */
-    var fd = new FormData();
-    fd.append('email', v);
-    fetch('/winnie/newsletter', { method: 'POST', body: fd, credentials: 'same-origin' })
-      .then(function (r) { done(r.ok, r.ok ? '¡Listo! Ya estás en la lista. Gracias por sumarte 💚' : 'No pudimos cargar tu email. Probá de nuevo.'); })
-      .catch(function () { done(false, 'No pudimos cargar tu email. Probá de nuevo.'); });
-  });
-
-  window.__gvReveal(sec);
-  window.__gvPlace(sec, ['gvFaq', 'gvResenas', 'gvSocial']);
-  var k = 0, t = setInterval(function () { ocultar(); if (++k > 40) clearInterval(t); }, 400);
-  ocultar();
+  }
+  if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', init); else init();
 })();
 
 
